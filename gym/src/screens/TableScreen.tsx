@@ -10,6 +10,8 @@ import { MaxSheet, type MaxTarget } from '../components/MaxSheet';
 import { Icon, MenuSheet, Sheet, TopBar, toast, useLongPress } from '../components/ui';
 import { tick } from '../lib/haptics';
 import { suggest, targetActive } from '../lib/suggest';
+import { maxDue, metaOf } from '../lib/stats';
+import { skipMaxReminder } from '../lib/actions';
 
 interface Props {
   data: Data;
@@ -36,6 +38,8 @@ export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
   const [newDate, setNewDate] = useState('');
 
   const tint = plan === 'A' ? 'var(--sage)' : 'var(--lav)';
+  const due = maxDue(data, today).filter((m) => m.plan === plan);
+  const dueIds = new Set(due.map((m) => m.deviceId));
 
   const copy = async () => {
     const md = markdownForClaude(data, plan);
@@ -70,6 +74,19 @@ export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
         onBack={onBack}
         title={<span>Tag {plan} <span style={{ display: 'inline-block', width: 9, height: 9, borderRadius: 5, background: tint, verticalAlign: 'middle', marginLeft: 4 }} /></span>}
       />
+      {due.length > 0 && (
+        <div className="due-banner">
+          <div className="due-head"><span className="due-dot" /> Maximalkraft fällig</div>
+          <div className="due-hint">Am besten vor den Arbeitssätzen messen.</div>
+          {due.map((m) => (
+            <div className="due-row" key={m.deviceId}>
+              <span className="due-name">{m.name}<span className="muted num">zuletzt {shortDate(m.lastTest)}</span></span>
+              <button className="pill sm" onClick={() => setMaxTarget({ deviceId: m.deviceId })}>Eintragen</button>
+              <button className="linkbtn" onClick={() => { skipMaxReminder(m.deviceId, today, metaOf(data).maxSkips); toast(`${m.name}: nächste Erinnerung in ${metaOf(data).maxIntervalWeeks} Wochen`); }}>Auslassen</button>
+            </div>
+          ))}
+        </div>
+      )}
       <div className="table-wrap">
         <table className="grid">
           <thead>
@@ -91,6 +108,7 @@ export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
                 <DeviceHeader
                   device={d}
                   hasMax={!!latestMax(data, d.id)}
+                  maxDue={dueIds.has(d.id)}
                   targetOpen={targetActive(data, d, today + '~')}
                   onMenu={() => setDevMenu(d)}
                   onMax={() => setMaxInfo(d)}
@@ -245,7 +263,7 @@ export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
   );
 }
 
-function DeviceHeader(props: { device: Device; hasMax: boolean; targetOpen: boolean; onMenu: () => void; onMax: () => void }) {
+function DeviceHeader(props: { device: Device; hasMax: boolean; maxDue: boolean; targetOpen: boolean; onMenu: () => void; onMax: () => void }) {
   const lp = useLongPress(() => { tick(); props.onMenu(); }, props.onMenu);
   const d = props.device;
   return (
@@ -255,7 +273,7 @@ function DeviceHeader(props: { device: Device; hasMax: boolean; targetOpen: bool
           {d.name}
           {props.hasMax && (
             <span
-              className="maxbadge"
+              className={`maxbadge ${props.maxDue ? 'due' : ''}`}
               role="button"
               aria-label="Maximalkraft anzeigen"
               onPointerDown={(e) => e.stopPropagation()}

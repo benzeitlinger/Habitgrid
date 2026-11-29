@@ -7,6 +7,7 @@ export class GymDB extends Dexie {
   sessions!: EntityTable<Session, 'id'>;
   entries!: EntityTable<Entry, 'id'>;
   maxTests!: EntityTable<MaxTest, 'id'>;
+  meta!: EntityTable<{ key: string; value: Record<string, unknown> }, 'key'>;
 
   constructor(name: string = (import.meta.env?.VITE_DB_NAME as string | undefined) ?? 'gym') {
     super(name);
@@ -22,6 +23,8 @@ export class GymDB extends Dexie {
         if (d.target != null && !d.targetSetAt) d.targetSetAt = TARGETS_SET_AT;
       }),
     );
+    // v3: Einstellungen, Pause-Wochen, ausgelassene Max-Erinnerungen.
+    this.version(3).stores({ meta: 'key' });
     // Erststart: Startdaten aus der Notes-Tabelle einspielen.
     this.on('populate', (tx) => {
       const s = buildSeed();
@@ -36,10 +39,10 @@ export class GymDB extends Dexie {
 export const db = new GymDB();
 
 export async function exportBackup(d: GymDB = db): Promise<Backup> {
-  const [devices, sessions, entries, maxTests] = await Promise.all([
-    d.devices.toArray(), d.sessions.toArray(), d.entries.toArray(), d.maxTests.toArray(),
+  const [devices, sessions, entries, maxTests, meta] = await Promise.all([
+    d.devices.toArray(), d.sessions.toArray(), d.entries.toArray(), d.maxTests.toArray(), d.meta.get('main'),
   ]);
-  return { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests };
+  return { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests, meta: meta?.value ?? {} };
 }
 
 /** Streng prüfen – lieber abbrechen als halb importieren. */
@@ -72,13 +75,15 @@ export function parseBackup(text: string): Backup {
     if (!ids.has(m.deviceId) || typeof m.max !== 'number') throw new Error('Backup enthält einen ungültigen Maximalkraft-Eintrag.');
     m.note = m.note ?? '';
   }
+  if (b.meta != null && (typeof b.meta !== 'object' || Array.isArray(b.meta))) throw new Error('Backup enthält ungültige Einstellungen.');
   return b as Backup;
 }
 
 /** Ersetzt alles. */
 export async function importBackup(b: Backup, d: GymDB = db): Promise<void> {
-  await d.transaction('rw', [d.devices, d.sessions, d.entries, d.maxTests], async () => {
-    await Promise.all([d.devices.clear(), d.sessions.clear(), d.entries.clear(), d.maxTests.clear()]);
+  await d.transaction('rw', [d.devices, d.sessions, d.entries, d.maxTests, d.meta], async () => {
+    await Promise.all([d.devices.clear(), d.sessions.clear(), d.entries.clear(), d.maxTests.clear(), d.meta.clear()]);
+    if (b.meta && typeof b.meta === 'object') await d.meta.put({ key: 'main', value: b.meta });
     await d.devices.bulkAdd(b.devices);
     await d.sessions.bulkAdd(b.sessions);
     await d.entries.bulkAdd(b.entries);

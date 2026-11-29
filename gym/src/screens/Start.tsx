@@ -3,8 +3,14 @@ import type { Data } from '../lib/logic';
 import { devicesOf, trainedSessions } from '../lib/logic';
 import { longDate, shortDate, todayISO } from '../lib/format';
 import { Icon } from '../components/ui';
+import { maxDue, nextPlan, streak, trainingDays } from '../lib/stats';
 
-export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: () => void; onSettings: () => void }) {
+export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: () => void; onSettings: () => void; onStats: () => void }) {
+  const today = todayISO();
+  const days = trainingDays(props.data);
+  const st = streak(props.data, today);
+  const np = nextPlan(props.data, today);
+  const due = maxDue(props.data, today).filter((m) => m.plan === np);
   const trained = trainedSessions(props.data);
   const sub = (p: Plan) => {
     const n = devicesOf(props.data, p).length;
@@ -14,7 +20,10 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
   return (
     <div className="screen start">
       <div className="start-head">
-        <span className="date">{longDate(todayISO())}</span>
+        <span className="date">{longDate(today)}</span>
+        <button className="statpill num" onClick={props.onStats} aria-label={`${days} Trainingstage, Streak ${st.current} Wochen`}>
+          {days} Tage<span className="sep">·</span>{st.current} Wo.
+        </button>
         <button className="iconbtn" onClick={props.onSettings} aria-label="Einstellungen"><Icon name="gear" size={22} /></button>
       </div>
       {(['A', 'B'] as const).map((p) => (
@@ -24,6 +33,15 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
           <span className="sub">{sub(p)}</span>
         </button>
       ))}
+      {due.length > 0 && (
+        <button className="due-card" onClick={() => props.onPlan(np)}>
+          <span className="due-dot" />
+          <span>
+            <b>Maximalkraft fällig</b> · nächstes Training Tag {np}
+            <span className="muted" style={{ display: 'block', fontSize: 14 }}>{due.map((m) => m.name).join(', ')}</span>
+          </span>
+        </button>
+      )}
       <button className="more-link" onClick={props.onMore}>More</button>
     </div>
   );

@@ -46,6 +46,8 @@ export interface Backup {
   sessions: Session[];
   entries: Entry[];
   maxTests: MaxTest[];
+  /** Einstellungen & Streak-/Erinnerungs-Zustand (optional, ältere Backups haben das nicht). */
+  meta?: Record<string, unknown>;
 }
 
 export const DEFAULT_STEPS = [0, 1.1, 2.3, 3.4, 4.5];

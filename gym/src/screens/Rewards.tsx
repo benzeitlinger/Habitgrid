@@ -3,6 +3,10 @@ import { challengesFor, plantState, STAGES_PER_CYCLE, totalLeaves, type Challeng
 import { todayISO } from '../lib/format';
 import { Plant } from '../components/Plant';
 import { Icon } from '../components/ui';
+import { streak, trainingDays } from '../lib/stats';
+import { togglePauseWeek } from '../lib/actions';
+import { weekStart } from '../lib/format';
+import { metaOf } from '../lib/stats';
 
 export function Rewards({ data }: { data: Data }) {
   const today = todayISO();
@@ -10,6 +14,8 @@ export function Rewards({ data }: { data: Data }) {
   const daily = challengesFor(data, today, 'day');
   const weekly = challengesFor(data, today, 'week');
   const leaves = totalLeaves(data);
+  const st = streak(data, today);
+  const days = trainingDays(data);
 
   return (
     <div className="screen">
@@ -18,6 +24,22 @@ export function Rewards({ data }: { data: Data }) {
         <span className="leaves num" aria-label={`${leaves} Blätter`}><Icon name="leaf" size={16} /> {leaves}</span>
       </div>
       <div className="scroll" style={{ paddingBottom: 'calc(var(--sab) + 60px)' }}>
+        <div className="card stats-card">
+          <div className="stats">
+            <div><b className="num">{days}</b><span>Trainingstage</span></div>
+            <div><b className="num">{st.current}</b><span>Wochen in Folge</span></div>
+            <div><b className="num">{st.best}</b><span>Bester Streak</span></div>
+          </div>
+          <div className="stats-foot">
+            <span className="muted num">
+              {st.thisWeekPaused ? 'Diese Woche ist Pause' : `Diese Woche ${Math.min(st.thisWeek, st.goal)}/${st.goal}`}
+            </span>
+            <button className="linkbtn" onClick={() => togglePauseWeek(weekStart(today), metaOf(data).pauseWeeks)}>
+              {st.thisWeekPaused ? 'Pause aufheben' : 'Woche als Pause markieren'}
+            </button>
+          </div>
+        </div>
+
         <div className="card plant-card">
           <Plant stage={plant.stage} />
           <div className="cap">

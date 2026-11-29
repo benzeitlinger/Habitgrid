@@ -3,8 +3,12 @@ import { exportBackup, importBackup, parseBackup } from '../lib/db';
 import { todayISO } from '../lib/format';
 import { TopBar, toast } from '../components/ui';
 import { getTheme, setTheme, type Theme } from '../lib/theme';
+import type { Data } from '../lib/logic';
+import { metaOf } from '../lib/stats';
+import { updateMeta } from '../lib/actions';
 
-export function Settings(props: { onBack: () => void }) {
+export function Settings(props: { data: Data; onBack: () => void }) {
+  const meta = metaOf(props.data);
   const [persisted, setPersisted] = useState<boolean | null>(null);
   const [theme, setT] = useState<Theme>(getTheme());
   const fileRef = useRef<HTMLInputElement>(null);
@@ -74,6 +78,22 @@ export function Settings(props: { onBack: () => void }) {
             {!persisted && <button className="pill" onClick={persist}>Anfragen</button>}
           </div>
         </div>
+
+        <div className="section-title">Streak · Trainings pro Woche</div>
+        <div className="seg">
+          {[2, 3, 4].map((n) => (
+            <button key={n} className={meta.weeklyGoal === n ? 'on' : ''} onClick={() => updateMeta({ weeklyGoal: n })}>{n}×</button>
+          ))}
+        </div>
+        <p className="hint" style={{ margin: '-6px 4px 0' }}>Eine Woche zählt für den Streak, wenn du so oft trainiert hast.</p>
+
+        <div className="section-title">Maximalkraft-Test alle</div>
+        <div className="seg">
+          {[4, 5, 6, 7, 8].map((n) => (
+            <button key={n} className={meta.maxIntervalWeeks === n ? 'on' : ''} onClick={() => updateMeta({ maxIntervalWeeks: n })}>{n} Wo.</button>
+          ))}
+        </div>
+        <p className="hint" style={{ margin: '-6px 4px 0' }}>Erinnert nur bei Geräten, die du schon gemessen hast, ab dem Tag vor der Fälligkeit.</p>
 
         <div className="section-title">Darstellung</div>
         <div className="seg">

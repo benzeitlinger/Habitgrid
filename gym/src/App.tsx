@@ -49,6 +49,7 @@ export function App() {
             onPlan={(p) => go({ name: 'table', plan: p })}
             onMore={() => go({ name: 'more' })}
             onSettings={() => go({ name: 'settings' })}
+            onStats={() => toPage(1)}
           />
           {sub && (
             <div className={`overlay-screen screen ${closing ? 'closing' : ''}`} style={{ paddingTop: 0 }}>
@@ -59,7 +60,7 @@ export function App() {
                 />
               )}
               {view.name === 'more' && <More data={data} kb={kb} initialDevice={view.deviceId} initialTab={view.tab} onBack={back} />}
-              {view.name === 'settings' && <Settings onBack={back} />}
+              {view.name === 'settings' && <Settings data={data} onBack={back} />}
             </div>
           )}
         </section>
