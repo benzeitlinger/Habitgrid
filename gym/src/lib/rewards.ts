@@ -2,6 +2,7 @@ import type { Plan } from './types';
 import type { Data } from './logic';
 import { devicesOf, lastWeightBefore, trainedSessions } from './logic';
 import { weekStart } from './format';
+import { metaOf } from './stats';
 
 /*
  * Rewards werden komplett aus den Gym-Daten abgeleitet – nichts wird
@@ -86,11 +87,12 @@ export const CHALLENGES: ChallengeDef[] = [
     id: 'three-a-week',
     scope: 'week',
     reward: 3,
-    title: () => '3 Trainings diese Woche',
+    title: ({ data }) => `${metaOf(data).weeklyGoal} Trainings diese Woche`,
     progress: ({ data, date }) => {
+      const goal = Math.max(1, metaOf(data).weeklyGoal);
       const ws = weekStart(date);
       const days = new Set(trainedSessions(data).filter((s) => weekStart(s.date) === ws && s.date <= date).map((s) => s.date));
-      return { value: Math.min(days.size, 3), goal: 3 };
+      return { value: Math.min(days.size, goal), goal };
     },
   },
 ];

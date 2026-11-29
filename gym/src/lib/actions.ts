@@ -2,6 +2,7 @@ import { db } from './db';
 import type { Device, MaxTest, Plan } from './types';
 import { DEFAULT_STEPS } from './types';
 import { uid } from './format';
+import type { Meta } from './stats';
 
 /** Training-Spalte für (Plan, Datum) holen oder anlegen. */
 export async function ensureSession(plan: Plan, date: string): Promise<string> {
@@ -82,4 +83,22 @@ export async function saveMaxTest(m: Omit<MaxTest, 'id'> & { id?: string }): Pro
 
 export async function deleteMaxTest(id: string): Promise<void> {
   await db.maxTests.delete(id);
+}
+
+/** Einstellungen / Streak- und Erinnerungszustand ändern (Merge). */
+export async function updateMeta(patch: Partial<Meta>): Promise<void> {
+  await db.transaction('rw', db.meta, async () => {
+    const cur = (await db.meta.get('main'))?.value ?? {};
+    await db.meta.put({ key: 'main', value: { ...cur, ...patch } });
+  });
+}
+
+export async function togglePauseWeek(week: string, pauseWeeks: string[]): Promise<void> {
+  const set = new Set(pauseWeeks);
+  if (set.has(week)) set.delete(week); else set.add(week);
+  await updateMeta({ pauseWeeks: [...set].sort() });
+}
+
+export async function skipMaxReminder(deviceId: string, date: string, skips: Record<string, string>): Promise<void> {
+  await updateMeta({ maxSkips: { ...skips, [deviceId]: date } });
 }

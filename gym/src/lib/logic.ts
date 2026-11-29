@@ -6,6 +6,8 @@ export interface Data {
   sessions: Session[];
   entries: Entry[];
   maxTests: MaxTest[];
+  /** Einstellungen, Pause-Wochen, ausgelassene Erinnerungen (siehe stats.ts). */
+  meta?: Partial<import('./stats').Meta>;
 }
 
 export interface Column {

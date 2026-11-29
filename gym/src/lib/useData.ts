@@ -4,9 +4,9 @@ import type { Data } from './logic';
 
 export function useData(): Data | undefined {
   return useLiveQuery(async () => {
-    const [devices, sessions, entries, maxTests] = await Promise.all([
-      db.devices.toArray(), db.sessions.toArray(), db.entries.toArray(), db.maxTests.toArray(),
+    const [devices, sessions, entries, maxTests, meta] = await Promise.all([
+      db.devices.toArray(), db.sessions.toArray(), db.entries.toArray(), db.maxTests.toArray(), db.meta.get('main'),
     ]);
-    return { devices, sessions, entries, maxTests };
+    return { devices, sessions, entries, maxTests, meta: meta?.value ?? {} };
   }, []);
 }
