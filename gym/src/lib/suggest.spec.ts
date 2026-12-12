@@ -16,9 +16,10 @@ describe('Notizen lesen', () => {
     expect(wasClean({ note: '2. Satz 9' })).toBe(false);
     expect(wasClean({ note: '1. Satz 8, 2. Satz 7' })).toBe(false);
     expect(wasClean({ note: '' })).toBe(true);
-    expect(wasClean({ note: 'sauber' })).toBe(true);
-    expect(wasClean({ note: '1. Satz 60, 2. Satz 65' })).toBe(true); // Gewichte, keine Wdh.
-    expect(wasClean({ note: 'könnte auch 41' })).toBe(true);
+    // nur eine leere Notiz zählt als 2×12
+    expect(wasClean({ note: 'sauber' })).toBe(false);
+    expect(wasClean({ note: '1. Satz 60, 2. Satz 65' })).toBe(false);
+    expect(wasClean({ note: 'könnte auch 41' })).toBe(false);
   });
 });
 

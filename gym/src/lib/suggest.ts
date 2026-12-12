@@ -8,16 +8,15 @@ import { addKg, fmtKg } from './format';
  *
  * 1. Ziel gesetzt und seitdem noch nicht trainiert → das Ziel.
  *    (Ein manuell/mit Claude gesetztes Ziel gewinnt immer.)
- * 2. Letztes Mal alle Wiederholungen geschafft (keine Notiz, „sauber", „2×12")
+ * 2. Letztes Mal Notiz leer gelassen (= beide Sätze 12 geschafft)
  *    → eine Stufe hoch: die Zusatzgewicht-Stufe, die am nächsten an 2,5 %
  *    des Gewichts liegt (46 → +1,1 · 65 → +1,1 · 156 → +3,4).
- * 3. Letztes Mal Wiederholungen gefehlt (z. B. „2. Satz 9") → gleiches Gewicht,
- *    bis 2×12 klappt.
+ * 3. Letztes Mal irgendeine Notiz (z. B. „2. Satz 9") → gleiches Gewicht,
+ *    bis es einmal ohne Notiz klappt.
  * Nie automatisch weniger – runter geht nur, wenn Ben es selbst einträgt.
  */
 
 export const INCREASE_PCT = 0.025;
-const REPS_GOAL = 12;
 
 export type SuggestKind = 'target' | 'up' | 'hold';
 
@@ -42,10 +41,12 @@ export function repsInNote(note: string): number[] {
 }
 
 /** Hat Ben laut Eintrag alle Sätze mit 12 Wiederholungen geschafft? */
+/**
+ * Hat Ben laut Eintrag 2×12 geschafft? Nur eine **leere Notiz** zählt als „beide Sätze 12“.
+ * Jede Notiz (auch „sauber“) heißt: Gewicht halten.
+ */
 export function wasClean(e: Pick<Entry, 'note'>): boolean {
-  const note = e.note.trim();
-  if (!note || /sauber|2\s*[×x]\s*12/i.test(note)) return true;
-  return !repsInNote(note).some((r) => r < REPS_GOAL);
+  return e.note.trim() === '';
 }
 
 export function increaseStep(device: Device, weight: number): number {
@@ -84,5 +85,5 @@ export function suggest(data: Data, device: Device, date: string): Suggestion | 
     const step = increaseStep(device, last);
     return { weight: addKg(last, step), kind: 'up', reason: `2×12 geschafft → +${fmtKg(step)}`, last };
   }
-  return { weight: last, kind: 'hold', reason: 'letztes Mal nicht ganz 2×12 → gleich bleiben', last };
+  return { weight: last, kind: 'hold', reason: 'letztes Mal mit Notiz → gleich bleiben', last };
 }
