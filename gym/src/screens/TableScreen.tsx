@@ -275,11 +275,11 @@ function DeviceHeader(props: { device: Device; hasMax: boolean; maxDue: boolean;
             <span
               className={`maxbadge ${props.maxDue ? 'due' : ''}`}
               role="button"
-              aria-label="Maximalkraft anzeigen"
+              aria-label={props.maxDue ? "Maximalkraft fällig" : "Maximalkraft anzeigen"}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={(e) => { e.stopPropagation(); props.onMax(); }}
             >
-              <Icon name="gauge" size={15} stroke={2.2} />
+              <Icon name={props.maxDue ? 'check' : 'gauge'} size={15} stroke={props.maxDue ? 2.8 : 2.2} />
             </span>
           )}
         </span>
