@@ -113,8 +113,11 @@ export function Settings(props: { data: Data; onBack: () => void }) {
         </div>
 
         <div className="section-title">Version</div>
-        <div className="card muted num" style={{ fontSize: 15 }}>
-          Stand {new Date(__BUILD_TIME__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+        <div className="card" style={{ fontSize: 15, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+          <span className="muted num">
+            Stand {new Date(__BUILD_TIME__).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
+          </span>
+          <button className="pill" onClick={forceUpdate}>App aktualisieren</button>
         </div>
 
         <div className="section-title">Hinweis</div>
@@ -125,4 +128,16 @@ export function Settings(props: { data: Data; onBack: () => void }) {
       </div>
     </div>
   );
+}
+
+// Holt die neueste Version: Service Worker und App-Cache leeren, neu laden.
+// Die Trainingsdaten (IndexedDB) bleiben dabei unangetastet.
+async function forceUpdate() {
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations?.()) ?? [];
+    await Promise.all(regs.map((r) => r.unregister()));
+    const keys = (await caches?.keys?.()) ?? [];
+    await Promise.all(keys.map((k) => caches.delete(k)));
+  } catch { /* trotzdem neu laden */ }
+  location.reload();
 }
