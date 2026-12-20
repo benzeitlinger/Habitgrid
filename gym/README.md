@@ -59,7 +59,7 @@ Unter `<pages-url>/gym-beta/` läuft eine Testversion mit eigener Datenbank (`gy
 Neue Ideen können dort hinter `BETA` (`src/lib/beta.ts`, gesetzt über `VITE_BETA=1`) zuerst ausprobiert werden.
 Lokal: `VITE_BETA=1 VITE_DB_NAME=gym-beta npm run dev`.
 
-### Themes (gerade in der Beta)
+### Themes
 
 Sieben Themes verändern die ganze App: Farben, Schrift, Ecken, Knöpfe und die Pflanze. Es gibt Sand, Papier, Gummi, Garten, Terminal, Neon und Eisen.
 

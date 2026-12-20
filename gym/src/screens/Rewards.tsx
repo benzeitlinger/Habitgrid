@@ -7,7 +7,6 @@ import { streak, trainingDays } from '../lib/stats';
 import { togglePauseWeek } from '../lib/actions';
 import { weekStart } from '../lib/format';
 import { metaOf } from '../lib/stats';
-import { BETA } from '../lib/beta';
 import { ThemeGrid } from '../components/ThemeGrid';
 import { nextUnlock, themeStates } from '../lib/unlocks';
 
@@ -59,7 +58,7 @@ export function Rewards({ data }: { data: Data }) {
           )}
         </div>
 
-        {BETA && (() => {
+        {(() => {
           const nx = nextUnlock(themeStates(data, today));
           return (
             <>

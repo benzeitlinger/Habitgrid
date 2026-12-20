@@ -5,7 +5,6 @@ import { longDate, shortDate, todayISO } from '../lib/format';
 import { Icon } from '../components/ui';
 import { maxDue, metaOf, nextPlan, streak, trainingDays } from '../lib/stats';
 import { activeTheme } from '../lib/unlocks';
-import { BETA } from '../lib/beta';
 import { useTryOn } from '../lib/skin';
 import { Plant } from '../components/Plant';
 import { plantState } from '../lib/rewards';
@@ -22,16 +21,11 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
     const last = trained.filter((s) => s.plan === p).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return `${n} Geräte${last ? ` · zuletzt ${shortDate(last.date)}` : ''}`;
   };
-  // Ohne Beta: Farb-Design nur für den Startscreen. Mit Beta: Skin gilt für die ganze App (App.tsx).
+  // Das Theme gilt für die ganze App (App.tsx); hier nur die Pflanze bei „Garten".
   const tryOn = useTryOn();
-  const chosen = activeTheme(props.data, today, metaOf(props.data).homeTheme);
-  const skinId = BETA ? (tryOn?.def.id ?? chosen.id) : null;
-  const th = BETA ? null : chosen;
-  const thStyle = th && th.id !== 'sand'
-    ? ({ '--a': th.a, '--b': th.b, '--start-bg': th.bg } as React.CSSProperties)
-    : undefined;
+  const skinId = tryOn?.def.id ?? activeTheme(props.data, today, metaOf(props.data).homeTheme).id;
   return (
-    <div className={`screen start ${th && th.id !== 'sand' ? 'themed' : ''} ${th?.dark ? 'th-dark' : ''}`} style={thStyle}>
+    <div className="screen start">
       <div className="start-head">
         <span className="date">{longDate(today)}</span>
         <button className="statpill num" onClick={props.onStats} aria-label={`${days} Trainingstage, Streak ${st.current} Wochen`}>
