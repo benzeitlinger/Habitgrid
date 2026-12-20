@@ -7,6 +7,9 @@ import { streak, trainingDays } from '../lib/stats';
 import { togglePauseWeek } from '../lib/actions';
 import { weekStart } from '../lib/format';
 import { metaOf } from '../lib/stats';
+import { BETA } from '../lib/beta';
+import { ThemeGrid } from '../components/ThemeGrid';
+import { nextUnlock, themeStates } from '../lib/unlocks';
 
 export function Rewards({ data }: { data: Data }) {
   const today = todayISO();
@@ -55,6 +58,17 @@ export function Rewards({ data }: { data: Data }) {
             </div>
           )}
         </div>
+
+        {BETA && (() => {
+          const nx = nextUnlock(themeStates(data, today));
+          return (
+            <>
+              <div className="section-title">Themes</div>
+              {nx && <div className="skin-next muted">Nächstes Theme: <b>{nx.def.name}</b> · {nx.label}</div>}
+              <ThemeGrid data={data} today={today} />
+            </>
+          );
+        })()}
 
         <div className="section-title">Heute</div>
         {daily.map((c) => <ChallengeCard key={c.def.id} c={c} />)}

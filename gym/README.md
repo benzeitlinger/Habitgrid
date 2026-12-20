@@ -58,3 +58,11 @@ Das Update auf Datenbank-Version 4 legt nur die Tabelle `classes` an. Vorhandene
 Unter `<pages-url>/gym-beta/` läuft eine Testversion mit eigener Datenbank (`gym-beta`), also getrennt von den Daten der echten App.
 Neue Ideen können dort hinter `BETA` (`src/lib/beta.ts`, gesetzt über `VITE_BETA=1`) zuerst ausprobiert werden.
 Lokal: `VITE_BETA=1 VITE_DB_NAME=gym-beta npm run dev`.
+
+### Themes (gerade in der Beta)
+
+Sieben Themes verändern die ganze App: Farben, Schrift, Ecken, Knöpfe und die Pflanze. Es gibt Sand, Papier, Gummi, Garten, Terminal, Neon und Eisen.
+
+- **Freischalten** wird aus den Daten berechnet (`src/lib/unlocks.ts`): Trainingstage, Streak, Bäume im Garten und Bestgewichte. Für die Freundin gelten „+5 kg“-Ziele.
+- **Aussehen** steht in `src/styles.css` unter `[data-skin='…']`. Dieselben Regeln gelten für die Vorschau-Kacheln (`.skin-scope`).
+- **Anprobieren** (`src/lib/skin.ts`) zeigt ein gesperrtes Theme 10 Sekunden lang. Dabei wird nichts gespeichert.

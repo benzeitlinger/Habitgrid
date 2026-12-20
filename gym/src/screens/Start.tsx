@@ -5,6 +5,10 @@ import { longDate, shortDate, todayISO } from '../lib/format';
 import { Icon } from '../components/ui';
 import { maxDue, metaOf, nextPlan, streak, trainingDays } from '../lib/stats';
 import { activeTheme } from '../lib/unlocks';
+import { BETA } from '../lib/beta';
+import { useTryOn } from '../lib/skin';
+import { Plant } from '../components/Plant';
+import { plantState } from '../lib/rewards';
 
 export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: () => void; onSettings: () => void; onStats: () => void }) {
   const today = todayISO();
@@ -18,7 +22,11 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
     const last = trained.filter((s) => s.plan === p).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return `${n} Geräte${last ? ` · zuletzt ${shortDate(last.date)}` : ''}`;
   };
-  const th = activeTheme(props.data, today, metaOf(props.data).homeTheme);
+  // Ohne Beta: Farb-Design nur für den Startscreen. Mit Beta: Skin gilt für die ganze App (App.tsx).
+  const tryOn = useTryOn();
+  const chosen = activeTheme(props.data, today, metaOf(props.data).homeTheme);
+  const skinId = BETA ? (tryOn?.def.id ?? chosen.id) : null;
+  const th = BETA ? null : chosen;
   const thStyle = th && th.id !== 'sand'
     ? ({ '--a': th.a, '--b': th.b, '--start-bg': th.bg } as React.CSSProperties)
     : undefined;
@@ -32,7 +40,7 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
         <button className="iconbtn" onClick={props.onSettings} aria-label="Einstellungen"><Icon name="gear" size={22} /></button>
       </div>
       {(['A', 'B'] as const).map((p) => (
-        <button key={p} className="plan-btn" onClick={() => props.onPlan(p)}>
+        <button key={p} className="plan-btn" data-plan={p} onClick={() => props.onPlan(p)}>
           <span className="blob" style={{ background: p === 'A' ? 'var(--a, var(--sage))' : 'var(--b, var(--lav))' }} />
           <span className="letter">{p}</span>
           <span className="sub">{sub(p)}</span>
@@ -47,6 +55,7 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
           </span>
         </button>
       )}
+      {skinId === 'garten' && <div className="start-plant"><Plant stage={plantState(props.data).stage} size={92} /></div>}
       <button className="more-link" onClick={props.onMore}>More</button>
     </div>
   );

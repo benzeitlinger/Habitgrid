@@ -6,7 +6,7 @@ import type { GymClass, Plan } from './types';
 import { maxSchedule, weeklyCounts, type Meta } from './stats';
 import { calendarMarks, moveTo, nextPlanned } from './plan';
 import { liveClass } from './classes';
-import { activeTheme, themeStates } from './unlocks';
+import { activeTheme, nextUnlock, themeDefs, themeStates } from './unlocks';
 import Dexie from 'dexie';
 import { exportBackup, GymDB, importBackup, parseBackup } from './db';
 
@@ -79,6 +79,56 @@ describe('Designs', () => {
     expect(bein().unlocked).toBe(false);
     train(d, '2026-11-30', 'A', { Beinpresse: 106 });
     expect(bein().unlocked).toBe(true);
+  });
+});
+
+describe('Themes (Beta)', () => {
+  const st = (d: Data, id: string, today = '2026-11-13', profile = 'ben') =>
+    themeStates(d, today, profile, true).find((t) => t.def.id === id)!;
+  it('sieben Themes, Sand frei, ohne Beta die alten Designs', () => {
+    expect(themeDefs('ben', true).map((t) => t.id)).toEqual(['sand', 'papier', 'gummi', 'garten', 'terminal', 'neon', 'eisen']);
+    expect(themeDefs('ben', false).map((t) => t.id)).toContain('herbst');
+    expect(st(data(), 'sand').unlocked).toBe(true);
+  });
+  it('Papier ab 10 Trainingstagen', () => {
+    const d = data();
+    train(d, '2026-11-16', 'B');
+    expect(st(d, 'papier', '2026-11-16')).toMatchObject({ unlocked: false, label: '9 / 10 Trainingstage' });
+    train(d, '2026-11-18', 'A');
+    expect(st(d, 'papier', '2026-11-18').unlocked).toBe(true);
+    expect(activeTheme(d, '2026-11-18', 'papier', 'ben', true).id).toBe('papier');
+  });
+  it('Garten ab 3 Bäumen (15 Trainings)', () => {
+    const d = data();
+    expect(st(d, 'garten').label).toBe('1 / 3 Bäume im Garten');
+    for (let i = 0; i < 7; i++) train(d, `2026-11-${16 + i}`, i % 2 ? 'A' : 'B');
+    expect(st(d, 'garten', '2026-11-22').unlocked).toBe(true);
+  });
+  it('Terminal mit Schulterpresse 30, Neon/Eisen noch zu', () => {
+    const d = data();
+    expect(st(d, 'terminal').label).toBe('Schulterpresse 26 / 30 kg');
+    train(d, '2026-11-16', 'A', { Schulterpresse: 30 });
+    expect(st(d, 'terminal', '2026-11-16').unlocked).toBe(true);
+    expect(st(d, 'neon', '2026-11-16').unlocked).toBe(false);
+    expect(st(d, 'eisen', '2026-11-16').def.dark).toBe(true);
+  });
+  it('Freundin: dunkle Themes mit +5 kg', () => {
+    const s = buildSeed('partner');
+    const d: Data = { devices: s.devices, sessions: s.sessions, entries: s.entries, maxTests: s.maxTests };
+    const term = () => st(d, 'terminal', '2026-11-27', 'partner');
+    expect(term().def.cond).toEqual({ kind: 'gain', device: 'Beinpresse', kg: 5 });
+    expect(term().unlocked).toBe(false);
+    train(d, '2026-11-30', 'A', { Beinpresse: 106 });
+    expect(st(d, 'terminal', '2026-11-30', 'partner').unlocked).toBe(true);
+  });
+  it('altes Design „herbst" und gesperrte Themes fallen auf Sand zurück', () => {
+    const d = data();
+    expect(activeTheme(d, '2026-11-13', 'herbst', 'ben', true).id).toBe('sand');
+    expect(activeTheme(d, '2026-11-13', 'neon', 'ben', true).id).toBe('sand');
+  });
+  it('nächstes Theme = gesperrt mit meistem Fortschritt', () => {
+    const nx = nextUnlock(themeStates(data(), '2026-11-13', 'ben', true))!;
+    expect(nx.def.id).toBe('terminal'); // 26/30 kg (87 %) vor 8/10 Tagen (80 %)
   });
 });
 

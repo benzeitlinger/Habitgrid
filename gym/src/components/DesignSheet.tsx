@@ -4,6 +4,8 @@ import { updateMeta } from '../lib/actions';
 import { themeStates } from '../lib/unlocks';
 import { Icon, Sheet, toast } from './ui';
 import { tick } from '../lib/haptics';
+import { BETA } from '../lib/beta';
+import { ThemeGrid } from './ThemeGrid';
 
 const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
 
@@ -55,7 +57,8 @@ export function DesignSheet(props: { data: Data; open: boolean; today: string; o
         ))}
       </div>
 
-      <div className="section-title">Home-Designs</div>
+      <div className="section-title">{BETA ? 'Themes' : 'Home-Designs'}</div>
+      {BETA ? <ThemeGrid data={props.data} today={props.today} /> : (
       <div className="themes">
         {themes.map((t) => {
           const sel = meta.homeTheme === t.def.id || (!themes.some((x) => x.def.id === meta.homeTheme && x.unlocked) && t.def.id === 'sand');
@@ -81,6 +84,7 @@ export function DesignSheet(props: { data: Data; open: boolean; today: string; o
           );
         })}
       </div>
+      )}
       <p className="muted" style={{ fontSize: 13, margin: '12px 4px 0' }}>Designs schaltest du durch Trainingstage, deinen Streak und neue Bestgewichte frei.</p>
     </Sheet>
   );

@@ -10,7 +10,9 @@ export function applyTheme(t: Theme = getTheme()): void {
   if (t === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', t);
   const dark = t === 'dark' || (t === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#1E1E20' : '#F2F1EE');
+  // Immer dunkle Skins (Beta) bringen ihre eigene Statusleisten-Farbe mit.
+  const skin = root.getAttribute('data-skin-status');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', skin || (dark ? '#1E1E20' : '#F2F1EE'));
 }
 
 export function setTheme(t: Theme): void {

@@ -70,7 +70,7 @@ html, body, #root { height: 100%; margin: 0; }
 body {
   background: var(--bg);
   color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  font-family: var(--font, -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif);
   font-size: 17px;
   line-height: 1.3;
   overflow: hidden;
@@ -543,3 +543,671 @@ thead th.today-col { background: var(--card); color: var(--text); }
   background: var(--bg); color: var(--text);
 }
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* ===================================================================
+ * Skins (Beta) – erzeugt, siehe Kommentar in src/lib/unlocks.ts.
+ * Tokens auf <html data-skin> und auf Vorschau-Kacheln (.skin-scope[data-skin]).
+ * =================================================================== */
+:root[data-skin='sand'], [data-skin='sand'] {
+  --bg: #F2F1EE;
+  --card: #FFFFFF;
+  --card-2: #F8F7F4;
+  --line: rgba(46, 46, 48, 0.08);
+  --text: #2E2E30;
+  --text-2: #8A8A8E;
+  --text-3: #B4B3B0;
+  --sage: #A8C3A0;
+  --sage-soft: #E3ECDF;
+  --lav: #B9B3D9;
+  --lav-soft: #E7E4F3;
+  --sand: #E6D3B3;
+  --sand-soft: #F4EBDD;
+  --danger: #B5726A;
+  --shadow: 0 1px 2px rgba(40, 36, 30, 0.04), 0 6px 20px rgba(40, 36, 30, 0.06);
+  --shadow-lg: 0 10px 40px rgba(40, 36, 30, 0.16);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: var(--sage);
+  --plant-leaf-dark: #86A07E;
+  --plant-trunk: #9E8C74;
+  --plant-soil: var(--sand);
+  --plant-fruit: var(--sand);
+  --plant-fruit-2: var(--lav);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-skin='sand'], :root:not([data-theme='light']) [data-skin='sand'] {
+    --bg: #1E1E20;
+    --card: #2A2A2D;
+    --card-2: #252527;
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #ECEBE8;
+    --text-2: #98979B;
+    --text-3: #5E5D61;
+    --sage: #8FA889;
+    --sage-soft: #34402F;
+    --lav: #9E98BF;
+    --lav-soft: #38354A;
+    --sand: #C7B596;
+    --sand-soft: #3F382C;
+    --danger: #C98B83;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+    --plant-leaf: var(--sage);
+    --plant-leaf-dark: #86A07E;
+    --plant-trunk: #9E8C74;
+    --plant-soil: var(--sand);
+    --plant-fruit: var(--sand);
+    --plant-fruit-2: var(--lav);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'][data-skin='sand'], :root[data-theme='dark'] [data-skin='sand'] {
+  --bg: #1E1E20;
+  --card: #2A2A2D;
+  --card-2: #252527;
+  --line: rgba(255, 255, 255, 0.07);
+  --text: #ECEBE8;
+  --text-2: #98979B;
+  --text-3: #5E5D61;
+  --sage: #8FA889;
+  --sage-soft: #34402F;
+  --lav: #9E98BF;
+  --lav-soft: #38354A;
+  --sand: #C7B596;
+  --sand-soft: #3F382C;
+  --danger: #C98B83;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: var(--sage);
+  --plant-leaf-dark: #86A07E;
+  --plant-trunk: #9E8C74;
+  --plant-soil: var(--sand);
+  --plant-fruit: var(--sand);
+  --plant-fruit-2: var(--lav);
+  color-scheme: dark;
+}
+:root[data-skin='papier'], [data-skin='papier'] {
+  --bg: #F4EFE3;
+  --card: #FFFDF6;
+  --card-2: #FAF6EC;
+  --line: rgba(70, 58, 38, 0.16);
+  --text: #2B2823;
+  --text-2: #7A7365;
+  --text-3: #B2AA98;
+  --sage: #93B487;
+  --sage-soft: #E4EDDC;
+  --lav: #9C95C9;
+  --lav-soft: #E8E5F3;
+  --sand: #DCC59A;
+  --sand-soft: #F3E9D4;
+  --danger: #B5726A;
+  --shadow: 0 0 0 1px rgba(70, 58, 38, 0.16);
+  --shadow-lg: 0 10px 30px rgba(70, 58, 38, 0.18);
+  --font: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --plant-leaf: #93B487;
+  --plant-leaf-dark: #86A07E;
+  --plant-trunk: #5B5244;
+  --plant-soil: var(--sand);
+  --plant-fruit: var(--sand);
+  --plant-fruit-2: var(--lav);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-skin='papier'], :root:not([data-theme='light']) [data-skin='papier'] {
+    --bg: #1F1D19;
+    --card: #29261F;
+    --card-2: #24211B;
+    --line: rgba(255, 240, 210, 0.1);
+    --text: #EEE7D8;
+    --text-2: #A39B8A;
+    --text-3: #5F5848;
+    --sage: #8DA882;
+    --sage-soft: #33402E;
+    --lav: #9690BD;
+    --lav-soft: #36334A;
+    --sand: #C2AD85;
+    --sand-soft: #3E372A;
+    --danger: #C98B83;
+    --shadow: 0 0 0 1px rgba(255, 240, 210, 0.1);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --font: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+    --plant-leaf: #8DA882;
+    --plant-leaf-dark: #86A07E;
+    --plant-trunk: #C9BFA9;
+    --plant-soil: var(--sand);
+    --plant-fruit: var(--sand);
+    --plant-fruit-2: var(--lav);
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'][data-skin='papier'], :root[data-theme='dark'] [data-skin='papier'] {
+  --bg: #1F1D19;
+  --card: #29261F;
+  --card-2: #24211B;
+  --line: rgba(255, 240, 210, 0.1);
+  --text: #EEE7D8;
+  --text-2: #A39B8A;
+  --text-3: #5F5848;
+  --sage: #8DA882;
+  --sage-soft: #33402E;
+  --lav: #9690BD;
+  --lav-soft: #36334A;
+  --sand: #C2AD85;
+  --sand-soft: #3E372A;
+  --danger: #C98B83;
+  --shadow: 0 0 0 1px rgba(255, 240, 210, 0.1);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: ui-serif, 'New York', 'Iowan Old Style', Georgia, serif;
+  --plant-leaf: #8DA882;
+  --plant-leaf-dark: #86A07E;
+  --plant-trunk: #C9BFA9;
+  --plant-soil: var(--sand);
+  --plant-fruit: var(--sand);
+  --plant-fruit-2: var(--lav);
+  color-scheme: dark;
+}
+:root[data-skin='gummi'], [data-skin='gummi'] {
+  --bg: #F6F1EA;
+  --card: #FFFFFF;
+  --card-2: #FBF8F3;
+  --line: rgba(60, 40, 20, 0.08);
+  --text: #2D2A32;
+  --text-2: #8B8492;
+  --text-3: #BDB6C2;
+  --sage: #8FD19A;
+  --sage-soft: #DDF3E0;
+  --lav: #B3A2F2;
+  --lav-soft: #EAE4FC;
+  --sand: #F6CF7E;
+  --sand-soft: #FCEFD2;
+  --danger: #B5726A;
+  --shadow: 0 4px 0 rgba(60, 40, 20, 0.07);
+  --shadow-lg: 0 10px 40px rgba(40, 36, 30, 0.16);
+  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --plant-leaf: #7FCB8C;
+  --plant-leaf-dark: #5DB06C;
+  --plant-trunk: #C49A6C;
+  --plant-soil: var(--sand);
+  --plant-fruit: #F6A6B2;
+  --plant-fruit-2: #B3A2F2;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-skin='gummi'], :root:not([data-theme='light']) [data-skin='gummi'] {
+    --bg: #211E26;
+    --card: #2D2934;
+    --card-2: #27232D;
+    --line: rgba(255, 255, 255, 0.07);
+    --text: #F1EDF5;
+    --text-2: #A39CAB;
+    --text-3: #5F5966;
+    --sage: #6FBF7D;
+    --sage-soft: #2D4232;
+    --lav: #9A88E0;
+    --lav-soft: #3A3354;
+    --sand: #D9B465;
+    --sand-soft: #45391F;
+    --danger: #C98B83;
+    --shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+    --plant-leaf: #6FBF7D;
+    --plant-leaf-dark: #4F9E5D;
+    --plant-trunk: #A9845C;
+    --plant-soil: var(--sand);
+    --plant-fruit: #E58D9C;
+    --plant-fruit-2: #9A88E0;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'][data-skin='gummi'], :root[data-theme='dark'] [data-skin='gummi'] {
+  --bg: #211E26;
+  --card: #2D2934;
+  --card-2: #27232D;
+  --line: rgba(255, 255, 255, 0.07);
+  --text: #F1EDF5;
+  --text-2: #A39CAB;
+  --text-3: #5F5966;
+  --sage: #6FBF7D;
+  --sage-soft: #2D4232;
+  --lav: #9A88E0;
+  --lav-soft: #3A3354;
+  --sand: #D9B465;
+  --sand-soft: #45391F;
+  --danger: #C98B83;
+  --shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
+  --plant-leaf: #6FBF7D;
+  --plant-leaf-dark: #4F9E5D;
+  --plant-trunk: #A9845C;
+  --plant-soil: var(--sand);
+  --plant-fruit: #E58D9C;
+  --plant-fruit-2: #9A88E0;
+  color-scheme: dark;
+}
+:root[data-skin='garten'], [data-skin='garten'] {
+  --bg: #EDF2E8;
+  --card: #FAFCF7;
+  --card-2: #F3F7EF;
+  --line: rgba(40, 70, 40, 0.1);
+  --text: #23301F;
+  --text-2: #6E7D68;
+  --text-3: #A9B5A3;
+  --sage: #7DB274;
+  --sage-soft: #DDEBD6;
+  --lav: #E3A3B3;
+  --lav-soft: #F6E2E7;
+  --sand: #D7C38E;
+  --sand-soft: #F1EAD3;
+  --danger: #B5726A;
+  --shadow: 0 1px 2px rgba(30, 60, 30, 0.06), 0 6px 20px rgba(30, 60, 30, 0.08);
+  --shadow-lg: 0 10px 40px rgba(40, 36, 30, 0.16);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: #6FAF66;
+  --plant-leaf-dark: #4E8C49;
+  --plant-trunk: #8A6E4E;
+  --plant-soil: var(--sand);
+  --plant-fruit: #E9A1B2;
+  --plant-fruit-2: #F2D27A;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light'])[data-skin='garten'], :root:not([data-theme='light']) [data-skin='garten'] {
+    --bg: #172019;
+    --card: #202B22;
+    --card-2: #1C251E;
+    --line: rgba(220, 255, 220, 0.08);
+    --text: #E5EEE1;
+    --text-2: #97A592;
+    --text-3: #56614F;
+    --sage: #6A9D62;
+    --sage-soft: #2A3C28;
+    --lav: #C78C9B;
+    --lav-soft: #44303A;
+    --sand: #B8A672;
+    --sand-soft: #3A3624;
+    --danger: #C98B83;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+    --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+    --plant-leaf: #6A9D62;
+    --plant-leaf-dark: #4E8049;
+    --plant-trunk: #8A6E4E;
+    --plant-soil: var(--sand);
+    --plant-fruit: #D88C9E;
+    --plant-fruit-2: #D9BC66;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'][data-skin='garten'], :root[data-theme='dark'] [data-skin='garten'] {
+  --bg: #172019;
+  --card: #202B22;
+  --card-2: #1C251E;
+  --line: rgba(220, 255, 220, 0.08);
+  --text: #E5EEE1;
+  --text-2: #97A592;
+  --text-3: #56614F;
+  --sage: #6A9D62;
+  --sage-soft: #2A3C28;
+  --lav: #C78C9B;
+  --lav-soft: #44303A;
+  --sand: #B8A672;
+  --sand-soft: #3A3624;
+  --danger: #C98B83;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.45);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: #6A9D62;
+  --plant-leaf-dark: #4E8049;
+  --plant-trunk: #8A6E4E;
+  --plant-soil: var(--sand);
+  --plant-fruit: #D88C9E;
+  --plant-fruit-2: #D9BC66;
+  color-scheme: dark;
+}
+:root[data-skin='terminal'], [data-skin='terminal'] {
+  --bg: #0B100C;
+  --card: #101711;
+  --card-2: #0D140E;
+  --line: rgba(110, 240, 130, 0.16);
+  --text: #A6F5AE;
+  --text-2: #64B26D;
+  --text-3: #2E6036;
+  --sage: #6CE07A;
+  --sage-soft: #183A1D;
+  --lav: #E3C766;
+  --lav-soft: #3A331A;
+  --sand: #E3C766;
+  --sand-soft: #2C2814;
+  --danger: #FF7A6B;
+  --shadow: 0 0 0 1px rgba(110, 240, 130, 0.16);
+  --shadow-lg: 0 0 0 1px rgba(110, 240, 130, 0.3);
+  --font: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --plant-leaf: #6CE07A;
+  --plant-leaf-dark: #3EA84D;
+  --plant-trunk: #3E8F49;
+  --plant-soil: #2B4A2F;
+  --plant-fruit: #E3C766;
+  --plant-fruit-2: #A6F5AE;
+  color-scheme: dark;
+}
+:root[data-skin='neon'], [data-skin='neon'] {
+  --bg: #07070C;
+  --card: #0F0F18;
+  --card-2: #0B0B13;
+  --line: rgba(255, 255, 255, 0.08);
+  --text: #F3F2FF;
+  --text-2: #8E8CA8;
+  --text-3: #4A4862;
+  --sage: #3DFFC2;
+  --sage-soft: #0E3A30;
+  --lav: #B57BFF;
+  --lav-soft: #2D1D45;
+  --sand: #FFD166;
+  --sand-soft: #3A2F12;
+  --danger: #C98B83;
+  --shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+  --shadow-lg: 0 0 40px rgba(181, 123, 255, 0.25);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: #3DFFC2;
+  --plant-leaf-dark: #1FCF98;
+  --plant-trunk: #B57BFF;
+  --plant-soil: #2D1D45;
+  --plant-fruit: #FFD166;
+  --plant-fruit-2: #FF5FA2;
+  color-scheme: dark;
+}
+:root[data-skin='eisen'], [data-skin='eisen'] {
+  --bg: #18191C;
+  --card: #222428;
+  --card-2: #1E2024;
+  --line: rgba(255, 255, 255, 0.07);
+  --text: #E9E6DF;
+  --text-2: #9C988F;
+  --text-3: #5A5852;
+  --sage: #9FB1B8;
+  --sage-soft: #2B3337;
+  --lav: #C9A46A;
+  --lav-soft: #3B3222;
+  --sand: #C9A46A;
+  --sand-soft: #362D1D;
+  --danger: #C98B83;
+  --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 4px 14px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.6);
+  --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+  --plant-leaf: #8C979C;
+  --plant-leaf-dark: #6B767B;
+  --plant-trunk: #5E5A52;
+  --plant-soil: #3A3833;
+  --plant-fruit: #C9A46A;
+  --plant-fruit-2: #E0C38E;
+  color-scheme: dark;
+}
+
+/* Komponenten je Skin */
+:root[data-skin='papier'] .screen:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .screen { background-image: radial-gradient(var(--line) 1px, transparent 1.4px); background-size: 20px 20px; }
+.skin-scope[data-skin='papier'] { background-image: radial-gradient(var(--line) 1px, transparent 1.4px); background-size: 20px 20px; }
+:root[data-skin='papier'] .card:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .card,
+:root[data-skin='papier'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .pill,
+:root[data-skin='papier'] .btn:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .btn,
+:root[data-skin='papier'] .chip:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .chip,
+:root[data-skin='papier'] .seg:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .seg,
+:root[data-skin='papier'] .input:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .input,
+:root[data-skin='papier'] .nx:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .nx,
+:root[data-skin='papier'] .skin-tile:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .skin-tile { border-radius: 6px; }
+:root[data-skin='papier'] .sheet:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .sheet { border-radius: 10px 10px 0 0; }
+:root[data-skin='papier'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plan-btn { border-radius: 4px; box-shadow: 0 0 0 1px var(--line), 4px 4px 0 var(--line); background-color: var(--card); background-image: repeating-linear-gradient(transparent 0 29px, var(--line) 29px 30px); background-position: 0 44px; }
+:root[data-skin='papier'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plan-btn .blob { top: 0; right: 0; left: 0; width: auto; height: 12px; border-radius: 0; opacity: 0.85; }
+:root[data-skin='papier'] .plan-btn .letter:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plan-btn .letter { font-style: italic; font-weight: 600; }
+:root[data-skin='papier'] .btn:not(.secondary):not(.danger):not(.skin-scope *),
+.skin-scope[data-skin='papier'] .btn:not(.secondary):not(.danger) { background: transparent; color: var(--text); border: 1.5px solid var(--text); }
+:root[data-skin='papier'] .plant circle:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plant circle,
+:root[data-skin='papier'] .plant ellipse:not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plant ellipse,
+:root[data-skin='papier'] .plant path:not([fill="none"]):not(.skin-scope *),
+.skin-scope[data-skin='papier'] .plant path:not([fill="none"]) { fill-opacity: 0.16; stroke: var(--text); stroke-width: 1.3; }
+:root[data-skin='gummi'] .card:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .card,
+:root[data-skin='gummi'] .nx:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .nx,
+:root[data-skin='gummi'] .skin-tile:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .skin-tile { border-radius: 24px; }
+:root[data-skin='gummi'] .sheet:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .sheet { border-radius: 30px 30px 0 0; }
+:root[data-skin='gummi'] .seg:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .seg,
+:root[data-skin='gummi'] .chip:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .chip,
+:root[data-skin='gummi'] .input:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .input,
+:root[data-skin='gummi'] .ph:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .ph,
+:root[data-skin='gummi'] .livecard:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .livecard { border-radius: 16px; }
+:root[data-skin='gummi'] .btn:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .btn { border-radius: 18px; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.22); transition: transform 0.12s, box-shadow 0.12s; }
+:root[data-skin='gummi'] .btn:active:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.22); }
+:root[data-skin='gummi'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .pill { box-shadow: 0 3px 0 var(--line), 0 0 0 1px var(--line); font-weight: 600; }
+:root[data-skin='gummi'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn { border-radius: 36px; transition: transform 0.12s, box-shadow 0.12s; }
+:root[data-skin='gummi'] .plan-btn[data-plan='A']:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn[data-plan='A'] { background: var(--sage-soft); box-shadow: 0 8px 0 var(--sage); }
+:root[data-skin='gummi'] .plan-btn[data-plan='B']:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn[data-plan='B'] { background: var(--lav-soft); box-shadow: 0 8px 0 var(--lav); }
+:root[data-skin='gummi'] .plan-btn[data-plan='A']:active:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn[data-plan='A']:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--sage); }
+:root[data-skin='gummi'] .plan-btn[data-plan='B']:active:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn[data-plan='B']:active { transform: translateY(6px); box-shadow: 0 2px 0 var(--lav); }
+:root[data-skin='gummi'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn .blob { width: 96px; height: 96px; right: 22px; top: 22px; opacity: 0.95; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, 0.08); }
+:root[data-skin='gummi'] .plan-btn .letter:not(.skin-scope *),
+.skin-scope[data-skin='gummi'] .plan-btn .letter { font-weight: 800; }
+:root[data-skin='garten'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .plan-btn { border-radius: 42px 8px 42px 8px; }
+:root[data-skin='garten'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .plan-btn .blob { border-radius: 0 100% 0 100%; width: 140px; height: 140px; right: -18px; top: -18px; opacity: 0.6; }
+:root[data-skin='garten'] .card:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .card,
+:root[data-skin='garten'] .nx:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .nx,
+:root[data-skin='garten'] .skin-tile:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .skin-tile { border-radius: 22px 6px 22px 6px; }
+:root[data-skin='garten'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .pill,
+:root[data-skin='garten'] .btn:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .btn,
+:root[data-skin='garten'] .skin-btn:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .skin-btn { border-radius: 18px 4px 18px 4px; }
+:root[data-skin='garten'] .mk:not(.skin-scope *),
+.skin-scope[data-skin='garten'] .mk { border-radius: 12px 3px 12px 3px; }
+:root[data-skin='terminal'] .card:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .card,
+:root[data-skin='terminal'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .pill,
+:root[data-skin='terminal'] .btn:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .btn,
+:root[data-skin='terminal'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .plan-btn,
+:root[data-skin='terminal'] .chip:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .chip,
+:root[data-skin='terminal'] .seg:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .seg,
+:root[data-skin='terminal'] .seg button:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .seg button,
+:root[data-skin='terminal'] .input:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .input,
+:root[data-skin='terminal'] .ph:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .ph,
+:root[data-skin='terminal'] .mk:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .mk,
+:root[data-skin='terminal'] .skin-btn:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .skin-btn,
+:root[data-skin='terminal'] .nx:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .nx,
+:root[data-skin='terminal'] .cal-day:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .cal-day,
+:root[data-skin='terminal'] .livecard:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .livecard,
+:root[data-skin='terminal'] .skin-tile:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .skin-tile,
+:root[data-skin='terminal'] .statpill:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .statpill { border-radius: 2px; }
+:root[data-skin='terminal'] .sheet:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .sheet { border-radius: 0; }
+:root[data-skin='terminal'] .screen:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .screen,
+:root[data-skin='terminal'] .sheet:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .sheet,
+:root[data-skin='terminal'] .skin-mini-inner:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .skin-mini-inner { text-shadow: 0 0 6px rgba(108, 224, 122, 0.28); }
+:root[data-skin='terminal'] h1:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] h1,
+:root[data-skin='terminal'] h2:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] h2,
+:root[data-skin='terminal'] .section-title:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .section-title,
+:root[data-skin='terminal'] .plan-btn .letter:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .plan-btn .letter { text-transform: uppercase; letter-spacing: 0.04em; }
+:root[data-skin='terminal'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .plan-btn { background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+:root[data-skin='terminal'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .plan-btn .blob { display: none; }
+:root[data-skin='terminal'] .plan-btn .letter:not(.skin-scope *)::before,
+.skin-scope[data-skin='terminal'] .plan-btn .letter::before { content: '> '; color: var(--text-2); }
+:root[data-skin='terminal'] .plan-btn .letter:not(.skin-scope *)::after,
+.skin-scope[data-skin='terminal'] .plan-btn .letter::after { content: '_'; animation: term-blink 1s steps(1) infinite; color: var(--sage); }
+:root[data-skin='terminal'] .btn:not(.secondary):not(.danger):not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .btn:not(.secondary):not(.danger),
+:root[data-skin='terminal'] .skin-btn:not(.ghost):not(.on):not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .skin-btn:not(.ghost):not(.on) { background: var(--sage); color: var(--bg); text-shadow: none; }
+:root[data-skin='terminal'] .growbar i:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .growbar i,
+:root[data-skin='terminal'] .chal .bar i:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .chal .bar i,
+:root[data-skin='terminal'] .prog i:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .prog i { background: repeating-linear-gradient(90deg, var(--sage) 0 7px, transparent 7px 10px) !important; border-radius: 0; }
+:root[data-skin='terminal'] .bars > div:not(.goal):not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .bars > div:not(.goal) { background: repeating-linear-gradient(0deg, var(--sand) 0 5px, transparent 5px 7px); border-radius: 0; }
+:root[data-skin='terminal'] .mk.done:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .mk.done { color: var(--bg); }
+:root[data-skin='terminal'] .plant:not(.skin-scope *),
+.skin-scope[data-skin='terminal'] .plant { shape-rendering: crispEdges; filter: drop-shadow(0 0 3px rgba(108, 224, 122, 0.55)); }
+@keyframes term-blink { 50% { opacity: 0; } }
+:root[data-skin='neon'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn { background: transparent; border-radius: 22px; transition: box-shadow 0.2s, transform 0.2s; }
+:root[data-skin='neon'] .plan-btn[data-plan='A']:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='A'] { box-shadow: 0 0 0 2px var(--sage), 0 0 24px -4px var(--sage), inset 0 0 26px -12px var(--sage); }
+:root[data-skin='neon'] .plan-btn[data-plan='B']:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='B'] { box-shadow: 0 0 0 2px var(--lav), 0 0 24px -4px var(--lav), inset 0 0 26px -12px var(--lav); }
+:root[data-skin='neon'] .plan-btn[data-plan='A']:active:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='A']:active { box-shadow: 0 0 0 2px var(--sage), 0 0 40px 0 var(--sage), inset 0 0 30px -8px var(--sage); }
+:root[data-skin='neon'] .plan-btn[data-plan='B']:active:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='B']:active { box-shadow: 0 0 0 2px var(--lav), 0 0 40px 0 var(--lav), inset 0 0 30px -8px var(--lav); }
+:root[data-skin='neon'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn .blob { display: none; }
+:root[data-skin='neon'] .plan-btn[data-plan='A'] .letter:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='A'] .letter { color: var(--sage); text-shadow: 0 0 16px var(--sage); }
+:root[data-skin='neon'] .plan-btn[data-plan='B'] .letter:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plan-btn[data-plan='B'] .letter { color: var(--lav); text-shadow: 0 0 16px var(--lav); }
+:root[data-skin='neon'] .btn:not(.secondary):not(.danger):not(.skin-scope *),
+.skin-scope[data-skin='neon'] .btn:not(.secondary):not(.danger),
+:root[data-skin='neon'] .skin-btn:not(.ghost):not(.on):not(.skin-scope *),
+.skin-scope[data-skin='neon'] .skin-btn:not(.ghost):not(.on) { background: transparent; color: var(--sage); box-shadow: 0 0 0 1.5px var(--sage), 0 0 16px -4px var(--sage); text-shadow: 0 0 8px var(--sage); }
+:root[data-skin='neon'] .card:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .card,
+:root[data-skin='neon'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .pill,
+:root[data-skin='neon'] .nx:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .nx,
+:root[data-skin='neon'] .skin-tile:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .skin-tile { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07); }
+:root[data-skin='neon'] .growbar i:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .growbar i,
+:root[data-skin='neon'] .chal .bar i:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .chal .bar i,
+:root[data-skin='neon'] .prog i:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .prog i { background: var(--sage) !important; box-shadow: 0 0 8px var(--sage); }
+:root[data-skin='neon'] .mk.done:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .mk.done { color: var(--bg); }
+:root[data-skin='neon'] .plant circle:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plant circle,
+:root[data-skin='neon'] .plant ellipse:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plant ellipse,
+:root[data-skin='neon'] .plant path:not([fill="none"]):not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plant path:not([fill="none"]) { fill-opacity: 0.2; stroke: var(--plant-leaf); stroke-width: 1.6; }
+:root[data-skin='neon'] .plant:not(.skin-scope *),
+.skin-scope[data-skin='neon'] .plant { filter: drop-shadow(0 0 6px rgba(61, 255, 194, 0.55)); }
+:root[data-skin='eisen'] .num:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .num,
+:root[data-skin='eisen'] .cell .w:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .cell .w,
+:root[data-skin='eisen'] .ph:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .ph,
+:root[data-skin='eisen'] .bignum:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .bignum,
+:root[data-skin='eisen'] .big:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .big { font-family: ui-monospace, 'SF Mono', Menlo, monospace; letter-spacing: -0.02em; }
+:root[data-skin='eisen'] .plan-btn:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .plan-btn { background: linear-gradient(150deg, #2B2D32, #1D1E22); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 6px 18px rgba(0, 0, 0, 0.5); border-radius: 18px; }
+:root[data-skin='eisen'] .plan-btn .blob:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .plan-btn .blob { width: 180px; height: 180px; right: -44px; top: -44px; opacity: 1; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55); background-image: radial-gradient(circle, #121316 0 9%, #3A3C42 9.5% 12.5%, transparent 13% 30%, rgba(0, 0, 0, 0.35) 30.5% 32%, transparent 32.5% 62%, rgba(255, 255, 255, 0.14) 62.5% 64%, transparent 64.5% 68%, rgba(0, 0, 0, 0.45) 68.5% 71%) !important; }
+:root[data-skin='eisen'] .btn:not(.secondary):not(.danger):not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .btn:not(.secondary):not(.danger),
+:root[data-skin='eisen'] .skin-btn:not(.ghost):not(.on):not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .skin-btn:not(.ghost):not(.on) { background: linear-gradient(#D6B57A, #B58F55); color: #1A1B1E; }
+:root[data-skin='eisen'] .pill:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .pill { background: linear-gradient(#2A2C31, #222428); }
+:root[data-skin='eisen'] .section-title:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .section-title { letter-spacing: 0.14em; }
+:root[data-skin='eisen'] .mk.done:not(.skin-scope *),
+.skin-scope[data-skin='eisen'] .mk.done { color: #18191C; }
+
+/* Theme-Sammlung (Beta) */
+.skin-scope { font-family: var(--font); color: var(--text); background-color: var(--bg); }
+.skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
+.skin-tile { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.skin-tile.sel { box-shadow: 0 0 0 2px var(--text), var(--shadow); }
+.skin-mini { height: 132px; border-radius: 12px; overflow: hidden; position: relative; box-shadow: inset 0 0 0 1px var(--line); }
+.skin-mini-inner { zoom: 0.36; padding: 26px 24px; }
+.skin-mini-inner .plan-btn { height: 150px; min-height: 0; margin-bottom: 18px; pointer-events: none; }
+.skin-meta { display: flex; flex-direction: column; gap: 3px; padding: 0 4px; min-width: 0; }
+.skin-meta b { font-size: 16px; }
+.skin-meta .lockico { font-size: 12px; }
+.skin-meta .cond { font-size: 12.5px; color: var(--text-2); line-height: 1.25; }
+.skin-meta .prog { display: block; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; margin-top: 3px; }
+.skin-meta .prog i { display: block; height: 100%; background: var(--sage); border-radius: 2px; }
+.skin-btn { display: flex; align-items: center; justify-content: center; gap: 5px; height: 36px; border-radius: 12px; font-size: 14.5px; font-weight: 600; background: var(--text); color: var(--bg); border: 0; }
+.skin-btn.ghost { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1.5px var(--line); }
+.skin-btn.on { background: var(--card-2); color: var(--text-2); }
+.skin-btn:disabled { opacity: 0.55; }
+.skin-btn:active:not(:disabled) { transform: scale(0.97); }
+.skin-next { font-size: 14px; margin: -2px 4px 10px; }
+.tryon-bar {
+  position: fixed; left: 12px; right: 12px; top: calc(var(--sat) + 6px); z-index: 70;
+  display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 14px; border-radius: 14px;
+  background: var(--text); color: var(--bg); font-size: 14.5px; box-shadow: var(--shadow-lg);
+  animation: tryonIn 0.3s var(--spring);
+}
+.tryon-bar span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tryon-bar button { background: var(--bg); color: var(--text); border: 0; border-radius: 10px; padding: 7px 12px; font-size: 14px; font-weight: 600; }
+@keyframes tryonIn { from { transform: translateY(-20px); opacity: 0; } }
+.start-plant { display: flex; justify-content: center; margin: -4px 0 -10px; }
