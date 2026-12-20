@@ -4,7 +4,6 @@ import { devicesOf, trainedSessions } from '../lib/logic';
 import { longDate, shortDate, todayISO } from '../lib/format';
 import { Icon } from '../components/ui';
 import { maxDue, metaOf, nextPlan, streak, trainingDays } from '../lib/stats';
-import { BETA } from '../lib/beta';
 import { activeTheme } from '../lib/unlocks';
 
 export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: () => void; onSettings: () => void; onStats: () => void }) {
@@ -19,7 +18,7 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
     const last = trained.filter((s) => s.plan === p).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return `${n} Geräte${last ? ` · zuletzt ${shortDate(last.date)}` : ''}`;
   };
-  const th = BETA ? activeTheme(props.data, today, metaOf(props.data).homeTheme) : null;
+  const th = activeTheme(props.data, today, metaOf(props.data).homeTheme);
   const thStyle = th && th.id !== 'sand'
     ? ({ '--a': th.a, '--b': th.b, '--start-bg': th.bg } as React.CSSProperties)
     : undefined;

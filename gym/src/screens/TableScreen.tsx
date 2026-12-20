@@ -12,7 +12,6 @@ import { tick } from '../lib/haptics';
 import { suggest, targetActive } from '../lib/suggest';
 import { maxDue, metaOf } from '../lib/stats';
 import { skipMaxReminder } from '../lib/actions';
-import { BETA } from '../lib/beta';
 
 interface Props {
   data: Data;
@@ -25,14 +24,14 @@ interface Props {
 export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
   const today = todayISO();
   const devices = devicesOf(data, plan);
-  // Beta: Tabelle anpassen (Gestalten). Ohne Beta bleibt alles wie gehabt.
-  const opts = BETA ? metaOf(data) : null;
-  const colLimit = opts?.columns ?? 0;
+  // Tabelle anpassen (Gestalten).
+  const opts = metaOf(data);
+  const colLimit = opts.columns;
   const cols = useMemo(() => {
     const all = columnsFor(data, plan, today);
     return colLimit > 0 ? all.slice(0, colLimit + 1) : all;
   }, [data, plan, today, colLimit]);
-  const showDiff = opts ? opts.showDiff : true;
+  const showDiff = opts.showDiff;
   const em = useMemo(() => entryMap(data.entries), [data.entries]);
   const editor = useRef<CellEditorHandle>(null);
 
@@ -96,7 +95,7 @@ export function TableScreen({ data, plan, kb, onBack, onHistory }: Props) {
         </div>
       )}
       <div className="table-wrap">
-        <table className={`grid ${opts?.tableDensity === 'kompakt' ? 'compact' : ''}`}>
+        <table className={`grid ${opts.tableDensity === 'kompakt' ? 'compact' : ''}`}>
           <thead>
             <tr>
               <th className="devcol"><span className="colhead"><small>Gerät</small></span></th>

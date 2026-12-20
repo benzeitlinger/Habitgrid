@@ -7,6 +7,7 @@ import { maxSchedule, weeklyCounts, type Meta } from './stats';
 import { calendarMarks, moveTo, nextPlanned } from './plan';
 import { liveClass } from './classes';
 import { activeTheme, themeStates } from './unlocks';
+import Dexie from 'dexie';
 import { exportBackup, GymDB, importBackup, parseBackup } from './db';
 
 function data(meta: Partial<Meta> = {}): Data {
@@ -123,9 +124,9 @@ describe('Wochenplan', () => {
   });
 });
 
-describe('Backup mit Kursen (Beta)', () => {
+describe('Backup mit Kursen', () => {
   it('Startkurse, Export, Import ohne Kurse lässt sie stehen', async () => {
-    const db = new GymDB('beta-test', true);
+    const db = new GymDB('beta-test');
     const b = await exportBackup(db);
     expect(b.classes?.length).toBe(6);
     const fromMain = parseBackup(JSON.stringify({ ...b, classes: undefined }));
@@ -137,11 +138,36 @@ describe('Backup mit Kursen (Beta)', () => {
     expect(() => parseBackup(JSON.stringify({ ...b, classes: [{ id: 'x', name: 'Y', weekday: 9, start: '10:00', minutes: 30 }] }))).toThrow();
     db.close();
   });
-  it('echte App bleibt ohne Kurstabelle', async () => {
-    const db = new GymDB('main-test', false);
-    const b = await exportBackup(db);
-    expect(b.classes).toBeUndefined();
-    expect(db.verno).toBe(3);
+  it('Update v3 → v4 behält alle Daten und legt Kurse an', async () => {
+    // So sieht die echte App vor dem Update aus (Schema v1–v3).
+    const old = new Dexie('upgrade-test');
+    old.version(1).stores({
+      devices: 'id, plan, order',
+      sessions: 'id, plan, date',
+      entries: 'id, sessionId, deviceId, &[sessionId+deviceId]',
+      maxTests: 'id, deviceId, date',
+    });
+    old.version(2).stores({});
+    old.version(3).stores({ meta: 'key' });
+    const seed = buildSeed('ben');
+    await old.open();
+    await old.table('devices').bulkAdd(seed.devices);
+    await old.table('sessions').bulkAdd([...seed.sessions, { id: 'mine', plan: 'B', date: '2026-12-18' }]);
+    await old.table('entries').bulkAdd([...seed.entries, { id: 'mine-e', sessionId: 'mine', deviceId: seed.devices.find((d) => d.plan === 'B')!.id, weight: 61.1, note: '2. Satz 10' }]);
+    await old.table('maxTests').bulkAdd(seed.maxTests);
+    await old.table('meta').put({ key: 'main', value: { weeklyGoal: 2, pauseWeeks: ['2026-12-07'] } });
+    old.close();
+
+    const db = new GymDB('upgrade-test');
+    await db.open();
+    expect(db.verno).toBe(4);
+    expect(await db.devices.count()).toBe(seed.devices.length);
+    expect(await db.sessions.count()).toBe(seed.sessions.length + 1);
+    expect(await db.entries.count()).toBe(seed.entries.length + 1);
+    expect((await db.entries.get('mine-e'))).toMatchObject({ weight: 61.1, note: '2. Satz 10' });
+    expect(await db.maxTests.count()).toBe(seed.maxTests.length);
+    expect((await db.meta.get('main'))?.value).toEqual({ weeklyGoal: 2, pauseWeeks: ['2026-12-07'] });
+    expect(await db.classes.count()).toBe(6);
     db.close();
   });
 });
