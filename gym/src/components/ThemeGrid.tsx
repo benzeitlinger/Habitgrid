@@ -23,7 +23,7 @@ export function SkinPreview({ id }: { id: string }) {
   );
 }
 
-/** Theme-Sammlung (Beta): anziehen, wenn frei – sonst 10 s anprobieren. */
+/** Theme-Sammlung: anziehen, wenn frei – sonst 10 s anprobieren. */
 export function ThemeGrid({ data, today }: { data: Data; today: string }) {
   const states = themeStates(data, today);
   const active = activeTheme(data, today, metaOf(data).homeTheme).id;

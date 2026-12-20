@@ -57,37 +57,11 @@ describe('Kurse live', () => {
   });
 });
 
-describe('Designs', () => {
-  it('Schulterpresse 26 (Bestwert) gesperrt, 30 frei', () => {
-    const d = data();
-    const sch = () => themeStates(d, '2026-11-13', 'ben').find((t) => t.def.id === 'schulter')!;
-    expect(sch().unlocked).toBe(false);
-    expect(sch().label).toBe('Schulterpresse 26 / 30 kg');
-    train(d, '2026-11-16', 'A', { Schulterpresse: 30 });
-    expect(sch().unlocked).toBe(true);
-  });
-  it('Herbst ab 10 Trainingstagen, gesperrtes Design fällt auf Sand zurück', () => {
-    const d = data();
-    expect(activeTheme(d, '2026-11-13', 'herbst', 'ben').id).toBe('sand');
-    train(d, '2026-11-16', 'B'); train(d, '2026-11-18', 'A');
-    expect(activeTheme(d, '2026-11-18', 'herbst', 'ben').id).toBe('herbst');
-  });
-  it('Freundin: +5 kg über dem ersten Gewicht', () => {
-    const s = buildSeed('partner');
-    const d: Data = { devices: s.devices, sessions: s.sessions, entries: s.entries, maxTests: s.maxTests };
-    const bein = () => themeStates(d, '2026-11-27', 'partner').find((t) => t.def.id === 'bein')!;
-    expect(bein().unlocked).toBe(false);
-    train(d, '2026-11-30', 'A', { Beinpresse: 106 });
-    expect(bein().unlocked).toBe(true);
-  });
-});
-
-describe('Themes (Beta)', () => {
+describe('Themes', () => {
   const st = (d: Data, id: string, today = '2026-11-13', profile = 'ben') =>
-    themeStates(d, today, profile, true).find((t) => t.def.id === id)!;
-  it('sieben Themes, Sand frei, ohne Beta die alten Designs', () => {
-    expect(themeDefs('ben', true).map((t) => t.id)).toEqual(['sand', 'papier', 'gummi', 'garten', 'terminal', 'neon', 'eisen']);
-    expect(themeDefs('ben', false).map((t) => t.id)).toContain('herbst');
+    themeStates(d, today, profile).find((t) => t.def.id === id)!;
+  it('sieben Themes, Sand frei', () => {
+    expect(themeDefs('ben').map((t) => t.id)).toEqual(['sand', 'papier', 'gummi', 'garten', 'terminal', 'neon', 'eisen']);
     expect(st(data(), 'sand').unlocked).toBe(true);
   });
   it('Papier ab 10 Trainingstagen', () => {
@@ -96,7 +70,7 @@ describe('Themes (Beta)', () => {
     expect(st(d, 'papier', '2026-11-16')).toMatchObject({ unlocked: false, label: '9 / 10 Trainingstage' });
     train(d, '2026-11-18', 'A');
     expect(st(d, 'papier', '2026-11-18').unlocked).toBe(true);
-    expect(activeTheme(d, '2026-11-18', 'papier', 'ben', true).id).toBe('papier');
+    expect(activeTheme(d, '2026-11-18', 'papier', 'ben').id).toBe('papier');
   });
   it('Garten ab 3 Bäumen (15 Trainings)', () => {
     const d = data();
@@ -123,11 +97,11 @@ describe('Themes (Beta)', () => {
   });
   it('altes Design „herbst" und gesperrte Themes fallen auf Sand zurück', () => {
     const d = data();
-    expect(activeTheme(d, '2026-11-13', 'herbst', 'ben', true).id).toBe('sand');
-    expect(activeTheme(d, '2026-11-13', 'neon', 'ben', true).id).toBe('sand');
+    expect(activeTheme(d, '2026-11-13', 'herbst', 'ben').id).toBe('sand');
+    expect(activeTheme(d, '2026-11-13', 'neon', 'ben').id).toBe('sand');
   });
   it('nächstes Theme = gesperrt mit meistem Fortschritt', () => {
-    const nx = nextUnlock(themeStates(data(), '2026-11-13', 'ben', true))!;
+    const nx = nextUnlock(themeStates(data(), '2026-11-13', 'ben'))!;
     expect(nx.def.id).toBe('terminal'); // 26/30 kg (87 %) vor 8/10 Tagen (80 %)
   });
 });

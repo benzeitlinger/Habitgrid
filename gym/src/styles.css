@@ -508,18 +508,6 @@ thead th.today-col { background: var(--card); color: var(--text); }
 .card.opts { padding: 6px 14px; }
 .card.opts .opt { padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
 .card.opts .opt:last-child { border-bottom: 0; }
-.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.th { position: relative; background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 8px; text-align: left; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.th .pv { height: 44px; border-radius: 9px; display: flex; gap: 4px; padding: 6px; margin-bottom: 4px; box-shadow: inset 0 0 0 1px var(--line); }
-.th .pv i { flex: 1; border-radius: 6px; }
-.th b { font-size: 13.5px; }
-.th .cond { color: var(--text-2); font-size: 11px; line-height: 1.25; min-height: 28px; overflow-wrap: anywhere; }
-.th .prog { height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-.th .prog i { display: block; height: 100%; background: var(--sand); }
-.th.locked .pv { filter: grayscale(1); opacity: 0.45; }
-.th.sel { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
-.th .lock { position: absolute; right: 8px; top: 8px; font-size: 12px; color: var(--text); }
-
 /* Tabelle kompakt */
 .grid.compact tbody td, .grid.compact tbody th { height: 50px; }
 .grid.compact .cell { padding: 5px 8px 4px; min-width: 88px; }
@@ -531,21 +519,10 @@ thead th.today-col { background: var(--card); color: var(--text); }
 .grid.compact .ph { font-size: 16px; padding: 1px 7px; }
 .grid.compact .ph-why { display: none; }
 
-/* Home-Designs auf dem Startscreen */
-.start.themed { background: var(--start-bg, var(--bg)); }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) .start.themed:not(.th-dark) { background: var(--bg); }
-}
-:root[data-theme='dark'] .start.themed:not(.th-dark) { background: var(--bg); }
-.start.th-dark {
-  --bg: #1E1E20; --card: #2A2A2D; --card-2: #252527; --line: rgba(255, 255, 255, 0.07);
-  --text: #ECEBE8; --text-2: #98979B; --text-3: #5E5D61; --shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-  background: var(--bg); color: var(--text);
-}
 .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
 /* ===================================================================
- * Skins (Beta) – erzeugt, siehe Kommentar in src/lib/unlocks.ts.
+ * Themes (Skins) – siehe src/lib/unlocks.ts.
  * Tokens auf <html data-skin> und auf Vorschau-Kacheln (.skin-scope[data-skin]).
  * =================================================================== */
 :root[data-skin='sand'], [data-skin='sand'] {
@@ -1181,7 +1158,7 @@ thead th.today-col { background: var(--card); color: var(--text); }
 :root[data-skin='eisen'] .mk.done:not(.skin-scope *),
 .skin-scope[data-skin='eisen'] .mk.done { color: #18191C; }
 
-/* Theme-Sammlung (Beta) */
+/* Theme-Sammlung */
 .skin-scope { font-family: var(--font); color: var(--text); background-color: var(--bg); }
 .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 8px; }
 .skin-tile { background: var(--card); border-radius: var(--r); box-shadow: var(--shadow); padding: 8px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }

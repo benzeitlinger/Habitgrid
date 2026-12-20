@@ -8,7 +8,6 @@ import { Settings } from './screens/Settings';
 import { Rewards } from './screens/Rewards';
 import { useKeyboardInset } from './components/ui';
 import { Overview } from './screens/Overview';
-import { BETA } from './lib/beta';
 import { applySkin, stopTryOn, useTryOn, type TryOn } from './lib/skin';
 import { activeTheme } from './lib/unlocks';
 import { metaOf } from './lib/stats';
@@ -45,7 +44,7 @@ export function App() {
 
   // Beta: Skin für die ganze App (gewähltes Theme oder gerade anprobiertes).
   const tryOn = useTryOn();
-  const skin = BETA && data ? (tryOn?.def ?? activeTheme(data, todayISO(), metaOf(data).homeTheme)) : null;
+  const skin = data ? (tryOn?.def ?? activeTheme(data, todayISO(), metaOf(data).homeTheme)) : null;
   useEffect(() => { if (skin) applySkin(skin); }, [skin]);
 
   if (!data) return null;
