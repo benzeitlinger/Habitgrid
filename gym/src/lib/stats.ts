@@ -19,9 +19,27 @@ export interface Meta {
   pauseWeeks: string[];
   /** Gerät → Datum, an dem die Max-Erinnerung ausgelassen wurde (Uhr beginnt neu). */
   maxSkips: Record<string, string>;
+  /* ---- Beta: Übersicht & Gestalten ---- */
+  /** Kurse in der Übersicht zeigen. */
+  showClasses: boolean;
+  /** Gewähltes Design für den Startscreen (siehe unlocks.ts). */
+  homeTheme: string;
+  tableDensity: 'normal' | 'kompakt';
+  /** Pfeil + Differenz in der Tabelle zeigen. */
+  showDiff: boolean;
+  /** Sichtbare alte Spalten in der Tabelle (0 = alle). */
+  columns: number;
+  /** Geplante Trainings-Wochentage, 1 = Mo … 7 = So. */
+  planDays: number[];
+  /** Verschobene Termine: Wochenstart → { ursprüngliches Datum: neues Datum }. */
+  planMoves: Record<string, Record<string, string>>;
 }
 
-export const DEFAULT_META: Meta = { weeklyGoal: 3, maxIntervalWeeks: 6, pauseWeeks: [], maxSkips: {} };
+export const DEFAULT_META: Meta = {
+  weeklyGoal: 3, maxIntervalWeeks: 6, pauseWeeks: [], maxSkips: {},
+  showClasses: false, homeTheme: 'sand', tableDensity: 'normal', showDiff: true, columns: 0,
+  planDays: [1, 3, 5], planMoves: {},
+};
 
 export function metaOf(data: Data): Meta {
   return { ...DEFAULT_META, ...(data.meta ?? {}) };
@@ -109,6 +127,11 @@ export interface MaxDue {
  * oder die Erinnerung ausgelassen wird.
  */
 export function maxDue(data: Data, today: string): MaxDue[] {
+  return maxSchedule(data).filter((m) => today >= addDays(m.due, -1));
+}
+
+/** Nächster Max-Test pro Gerät (auch wenn noch nicht sichtbar), früheste zuerst. */
+export function maxSchedule(data: Data): MaxDue[] {
   const meta = metaOf(data);
   const out: MaxDue[] = [];
   for (const plan of ['A', 'B'] as const) {
@@ -119,10 +142,20 @@ export function maxDue(data: Data, today: string): MaxDue[] {
       const skip = meta.maxSkips[d.id];
       const since = skip && skip > lastTest ? skip : lastTest;
       const due = addDays(since, meta.maxIntervalWeeks * 7);
-      if (today >= addDays(due, -1)) out.push({ deviceId: d.id, name: d.name, plan, since, lastTest, due });
+      out.push({ deviceId: d.id, name: d.name, plan, since, lastTest, due });
     }
   }
-  return out;
+  return out.sort((a, b) => (a.due < b.due ? -1 : a.due > b.due ? 1 : 0));
+}
+
+/** Trainingstage pro Woche für die letzten n Wochen (älteste zuerst, laufende Woche zuletzt). */
+export function weeklyCounts(data: Data, today: string, n = 8): { week: string; count: number }[] {
+  const per = daysPerWeek(data);
+  const cur = weekStart(today);
+  return Array.from({ length: n }, (_, i) => {
+    const week = addDays(cur, -7 * (n - 1 - i));
+    return { week, count: per.get(week) ?? 0 };
+  });
 }
 
 /** Plan des nächsten (bzw. heutigen) Trainings. */

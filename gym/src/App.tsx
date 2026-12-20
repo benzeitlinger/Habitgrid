@@ -7,6 +7,8 @@ import { More } from './screens/More';
 import { Settings } from './screens/Settings';
 import { Rewards } from './screens/Rewards';
 import { useKeyboardInset } from './components/ui';
+import { Overview } from './screens/Overview';
+import { BETA } from './lib/beta';
 
 type View =
   | { name: 'start' }
@@ -64,12 +66,17 @@ export function App() {
             </div>
           )}
         </section>
+        {BETA && (
+          <section className="page" aria-label="Übersicht">
+            <Overview data={data} onPlan={(p) => { toPage(0); go({ name: 'table', plan: p }); }} />
+          </section>
+        )}
         <section className="page" aria-label="Rewards">
           <Rewards data={data} />
         </section>
       </div>
       <nav className={`dots ${sub ? 'hidden' : ''}`} aria-label="Seiten">
-        {['Training', 'Rewards'].map((l, i) => (
+        {(BETA ? ['Training', 'Übersicht', 'Rewards'] : ['Training', 'Rewards']).map((l, i) => (
           <button key={l} className={page === i ? 'on' : ''} aria-label={l} onClick={() => toPage(i)} />
         ))}
       </nav>

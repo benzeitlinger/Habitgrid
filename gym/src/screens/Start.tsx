@@ -3,7 +3,9 @@ import type { Data } from '../lib/logic';
 import { devicesOf, trainedSessions } from '../lib/logic';
 import { longDate, shortDate, todayISO } from '../lib/format';
 import { Icon } from '../components/ui';
-import { maxDue, nextPlan, streak, trainingDays } from '../lib/stats';
+import { maxDue, metaOf, nextPlan, streak, trainingDays } from '../lib/stats';
+import { BETA } from '../lib/beta';
+import { activeTheme } from '../lib/unlocks';
 
 export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: () => void; onSettings: () => void; onStats: () => void }) {
   const today = todayISO();
@@ -17,8 +19,12 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
     const last = trained.filter((s) => s.plan === p).sort((a, b) => (a.date < b.date ? 1 : -1))[0];
     return `${n} Geräte${last ? ` · zuletzt ${shortDate(last.date)}` : ''}`;
   };
+  const th = BETA ? activeTheme(props.data, today, metaOf(props.data).homeTheme) : null;
+  const thStyle = th && th.id !== 'sand'
+    ? ({ '--a': th.a, '--b': th.b, '--start-bg': th.bg } as React.CSSProperties)
+    : undefined;
   return (
-    <div className="screen start">
+    <div className={`screen start ${th && th.id !== 'sand' ? 'themed' : ''} ${th?.dark ? 'th-dark' : ''}`} style={thStyle}>
       <div className="start-head">
         <span className="date">{longDate(today)}</span>
         <button className="statpill num" onClick={props.onStats} aria-label={`${days} Trainingstage, Streak ${st.current} Wochen`}>
@@ -28,7 +34,7 @@ export function Start(props: { data: Data; onPlan: (p: Plan) => void; onMore: ()
       </div>
       {(['A', 'B'] as const).map((p) => (
         <button key={p} className="plan-btn" onClick={() => props.onPlan(p)}>
-          <span className="blob" style={{ background: p === 'A' ? 'var(--sage)' : 'var(--lav)' }} />
+          <span className="blob" style={{ background: p === 'A' ? 'var(--a, var(--sage))' : 'var(--b, var(--lav))' }} />
           <span className="letter">{p}</span>
           <span className="sub">{sub(p)}</span>
         </button>

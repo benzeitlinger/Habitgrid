@@ -48,6 +48,20 @@ export interface Backup {
   maxTests: MaxTest[];
   /** Einstellungen & Streak-/Erinnerungs-Zustand (optional, ältere Backups haben das nicht). */
   meta?: Record<string, unknown>;
+  /** Kursplan (nur Beta, optional). */
+  classes?: GymClass[];
+}
+
+/** Ein wiederkehrender Kurs im Studio. */
+export interface GymClass {
+  id: string;
+  name: string;
+  /** 1 = Montag … 7 = Sonntag */
+  weekday: number;
+  /** 'HH:MM' */
+  start: string;
+  minutes: number;
+  note: string;
 }
 
 export const DEFAULT_STEPS = [0, 1.1, 2.3, 3.4, 4.5];
