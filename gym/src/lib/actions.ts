@@ -1,5 +1,5 @@
 import { db } from './db';
-import type { Device, MaxTest, Plan } from './types';
+import type { Device, GymClass, MaxTest, Plan } from './types';
 import { DEFAULT_STEPS } from './types';
 import { uid } from './format';
 import type { Meta } from './stats';
@@ -101,4 +101,14 @@ export async function togglePauseWeek(week: string, pauseWeeks: string[]): Promi
 
 export async function skipMaxReminder(deviceId: string, date: string, skips: Record<string, string>): Promise<void> {
   await updateMeta({ maxSkips: { ...skips, [deviceId]: date } });
+}
+
+/* ---- Beta: Kurse ---- */
+export async function saveClass(c: Omit<GymClass, 'id'> & { id?: string }): Promise<void> {
+  if (c.id) await db.classes.put(c as GymClass);
+  else await db.classes.add({ ...c, id: uid() });
+}
+
+export async function deleteClass(id: string): Promise<void> {
+  await db.classes.delete(id);
 }

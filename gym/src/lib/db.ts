@@ -1,6 +1,9 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Backup, Device, Entry, MaxTest, Session } from './types';
-import { buildSeed, TARGETS_SET_AT } from './seed';
+import type { Backup, Device, Entry, GymClass, MaxTest, Session } from './types';
+import { buildSeed, SEED_PROFILE, TARGETS_SET_AT } from './seed';
+import { BETA } from './beta';
+import { EXAMPLE_CLASSES } from './classes';
+import { uid } from './format';
 
 export class GymDB extends Dexie {
   devices!: EntityTable<Device, 'id'>;
@@ -8,9 +11,13 @@ export class GymDB extends Dexie {
   entries!: EntityTable<Entry, 'id'>;
   maxTests!: EntityTable<MaxTest, 'id'>;
   meta!: EntityTable<{ key: string; value: Record<string, unknown> }, 'key'>;
+  /** Nur in der Beta vorhanden. */
+  classes!: EntityTable<GymClass, 'id'>;
+  readonly beta: boolean;
 
-  constructor(name: string = (import.meta.env?.VITE_DB_NAME as string | undefined) ?? 'gym') {
+  constructor(name: string = (import.meta.env?.VITE_DB_NAME as string | undefined) ?? 'gym', beta: boolean = BETA) {
     super(name);
+    this.beta = beta;
     this.version(1).stores({
       devices: 'id, plan, order',
       sessions: 'id, plan, date',
@@ -25,6 +32,8 @@ export class GymDB extends Dexie {
     );
     // v3: Einstellungen, Pause-Wochen, ausgelassene Max-Erinnerungen.
     this.version(3).stores({ meta: 'key' });
+    // v4 (nur Beta): Kursplan. Die echte App bleibt auf v3.
+    if (beta) this.version(4).stores({ classes: 'id, weekday' });
     // Erststart: Startdaten aus der Notes-Tabelle einspielen.
     this.on('populate', (tx) => {
       const s = buildSeed();
@@ -32,6 +41,7 @@ export class GymDB extends Dexie {
       tx.table('sessions').bulkAdd(s.sessions);
       tx.table('entries').bulkAdd(s.entries);
       tx.table('maxTests').bulkAdd(s.maxTests);
+      if (beta && SEED_PROFILE === 'ben') tx.table('classes').bulkAdd(EXAMPLE_CLASSES.map((c) => ({ ...c, id: uid() })));
     });
   }
 }
@@ -42,7 +52,9 @@ export async function exportBackup(d: GymDB = db): Promise<Backup> {
   const [devices, sessions, entries, maxTests, meta] = await Promise.all([
     d.devices.toArray(), d.sessions.toArray(), d.entries.toArray(), d.maxTests.toArray(), d.meta.get('main'),
   ]);
-  return { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests, meta: meta?.value ?? {} };
+  const b: Backup = { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests, meta: meta?.value ?? {} };
+  if (d.beta) b.classes = await d.classes.toArray();
+  return b;
 }
 
 /** Streng prüfen – lieber abbrechen als halb importieren. */
@@ -75,13 +87,26 @@ export function parseBackup(text: string): Backup {
     if (!ids.has(m.deviceId) || typeof m.max !== 'number') throw new Error('Backup enthält einen ungültigen Maximalkraft-Eintrag.');
     m.note = m.note ?? '';
   }
+  if (b.classes != null) {
+    if (!Array.isArray(b.classes)) throw new Error('Backup enthält einen ungültigen Kursplan.');
+    for (const c of b.classes) {
+      if (typeof c.id !== 'string' || typeof c.name !== 'string' || !(c.weekday >= 1 && c.weekday <= 7) || !/^\d{1,2}:\d{2}$/.test(c.start) || typeof c.minutes !== 'number')
+        throw new Error('Backup enthält einen ungültigen Kurs.');
+      c.note = c.note ?? '';
+    }
+  }
   if (b.meta != null && (typeof b.meta !== 'object' || Array.isArray(b.meta))) throw new Error('Backup enthält ungültige Einstellungen.');
   return b as Backup;
 }
 
-/** Ersetzt alles. */
+/** Ersetzt alles. Ein Backup ohne Kursplan (z. B. aus der echten App) lässt die Kurse stehen. */
 export async function importBackup(b: Backup, d: GymDB = db): Promise<void> {
-  await d.transaction('rw', [d.devices, d.sessions, d.entries, d.maxTests, d.meta], async () => {
+  const tables = [d.devices, d.sessions, d.entries, d.maxTests, d.meta, ...(d.beta ? [d.classes] : [])];
+  await d.transaction('rw', tables, async () => {
+    if (d.beta && Array.isArray(b.classes)) {
+      await d.classes.clear();
+      await d.classes.bulkAdd(b.classes);
+    }
     await Promise.all([d.devices.clear(), d.sessions.clear(), d.entries.clear(), d.maxTests.clear(), d.meta.clear()]);
     if (b.meta && typeof b.meta === 'object') await d.meta.put({ key: 'main', value: b.meta });
     await d.devices.bulkAdd(b.devices);

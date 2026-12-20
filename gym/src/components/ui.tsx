@@ -99,6 +99,12 @@ const PATHS: Record<string, ReactNode> = {
   plus: <path d="M12 5v14M5 12h14" />,
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   leaf: <path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7" />,
+  brush: (
+    <>
+      <path d="M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12z" />
+      <path d="M8.4 12c-2 0-3.6 1.6-3.6 3.6 0 1.6-1 2.4-2.3 2.4 1 1.6 2.8 2.4 4.7 2.4 2.7 0 4.8-2.1 4.8-4.8" />
+    </>
+  ),
 };
 
 export function Icon({ name, size = 20, stroke = 1.8 }: { name: keyof typeof PATHS | string; size?: number; stroke?: number }) {

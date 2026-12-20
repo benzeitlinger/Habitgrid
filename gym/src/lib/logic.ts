@@ -1,4 +1,4 @@
-import type { Device, Entry, MaxTest, Plan, Session } from './types';
+import type { Device, Entry, GymClass, MaxTest, Plan, Session } from './types';
 import { fmtKg, shortDate } from './format';
 
 export interface Data {
@@ -8,6 +8,8 @@ export interface Data {
   maxTests: MaxTest[];
   /** Einstellungen, Pause-Wochen, ausgelassene Erinnerungen (siehe stats.ts). */
   meta?: Partial<import('./stats').Meta>;
+  /** Kursplan (nur Beta). */
+  classes?: GymClass[];
 }
 
 export interface Column {

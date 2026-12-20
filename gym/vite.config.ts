@@ -2,6 +2,9 @@ import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+// Node-Typen sind nicht installiert; process.env reicht hier.
+declare const process: { env: Record<string, string | undefined> };
+
 // Relative base: the build works wherever it is hosted
 // (GitHub Pages serves it under /<repo>/gym/).
 export default defineConfig({

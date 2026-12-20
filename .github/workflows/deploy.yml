@@ -71,6 +71,18 @@ jobs:
       - name: Add second gym app to the site
         run: cp -r gym/dist-partner site/gym2
 
+      # Testversion für Ben mit Übersicht/Kalender: eigene Datenbank, eigener Link (<pages-url>/gym-beta/)
+      - name: Build gym app (beta)
+        working-directory: gym
+        env:
+          VITE_BETA: '1'
+          VITE_DB_NAME: gym-beta
+          VITE_APP_NAME: Gym Beta
+        run: npx vite build --outDir dist-beta
+
+      - name: Add beta gym app to the site
+        run: cp -r gym/dist-beta site/gym-beta
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
