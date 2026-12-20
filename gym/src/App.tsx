@@ -8,6 +8,11 @@ import { Settings } from './screens/Settings';
 import { Rewards } from './screens/Rewards';
 import { useKeyboardInset } from './components/ui';
 import { Overview } from './screens/Overview';
+import { BETA } from './lib/beta';
+import { applySkin, stopTryOn, useTryOn, type TryOn } from './lib/skin';
+import { activeTheme } from './lib/unlocks';
+import { metaOf } from './lib/stats';
+import { todayISO } from './lib/format';
 
 type View =
   | { name: 'start' }
@@ -37,6 +42,11 @@ export function App() {
     if (el) setPage(Math.round(el.scrollLeft / el.clientWidth));
   };
   const toPage = (i: number) => pager.current?.scrollTo({ left: i * (pager.current?.clientWidth ?? 0), behavior: 'smooth' });
+
+  // Beta: Skin für die ganze App (gewähltes Theme oder gerade anprobiertes).
+  const tryOn = useTryOn();
+  const skin = BETA && data ? (tryOn?.def ?? activeTheme(data, todayISO(), metaOf(data).homeTheme)) : null;
+  useEffect(() => { if (skin) applySkin(skin); }, [skin]);
 
   if (!data) return null;
   const sub = view.name !== 'start';
@@ -77,7 +87,23 @@ export function App() {
           <button key={l} className={page === i ? 'on' : ''} aria-label={l} onClick={() => toPage(i)} />
         ))}
       </nav>
+      {tryOn && <TryOnBar t={tryOn} />}
       <div id="toast" className="toast" role="status" />
     </>
+  );
+}
+
+function TryOnBar({ t }: { t: TryOn }) {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const i = window.setInterval(() => setN((n) => n + 1), 250);
+    return () => window.clearInterval(i);
+  }, []);
+  const left = Math.max(0, Math.ceil((t.until - Date.now()) / 1000));
+  return (
+    <div className="tryon-bar" role="status">
+      <span>Vorschau: <b>{t.def.name}</b> · {left} s</span>
+      <button onClick={stopTryOn}>Beenden</button>
+    </div>
   );
 }

@@ -3,10 +3,11 @@
  * Reine SVG, sanfte Pastelltöne, keine Effekte.
  */
 export function Plant({ stage, size = 190, className = 'plant' }: { stage: number; size?: number; className?: string }) {
-  const leaf = 'var(--sage)';
-  const leafDark = '#86A07E';
-  const trunk = '#9E8C74';
-  const soil = 'var(--sand)';
+  // Farben kommen aus dem Skin (styles.css), sonst die bisherigen Werte.
+  const leaf = 'var(--plant-leaf, var(--sage))';
+  const leafDark = 'var(--plant-leaf-dark, #86A07E)';
+  const trunk = 'var(--plant-trunk, #9E8C74)';
+  const soil = 'var(--plant-soil, var(--sand))';
   const s = Math.max(0, Math.min(5, stage));
   // Höhe des Stamms je Stufe
   const h = [0, 26, 48, 70, 88, 96][s];
@@ -58,9 +59,9 @@ export function Plant({ stage, size = 190, className = 'plant' }: { stage: numbe
             <circle cx={100} cy={topY - 10} r={s === 5 ? 32 : 27} fill={leaf} />
             {s === 5 && (
               <>
-                <circle cx="84" cy={topY - 2} r="4" fill="var(--sand)" />
-                <circle cx="118" cy={topY + 18} r="4" fill="var(--sand)" />
-                <circle cx="106" cy={topY - 22} r="4" fill="var(--lav)" />
+                <circle className="fruit" cx="84" cy={topY - 2} r="4" fill="var(--plant-fruit, var(--sand))" />
+                <circle className="fruit" cx="118" cy={topY + 18} r="4" fill="var(--plant-fruit, var(--sand))" />
+                <circle className="fruit" cx="106" cy={topY - 22} r="4" fill="var(--plant-fruit-2, var(--lav))" />
               </>
             )}
           </>
