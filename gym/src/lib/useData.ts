@@ -7,7 +7,7 @@ export function useData(): Data | undefined {
     const [devices, sessions, entries, maxTests, meta] = await Promise.all([
       db.devices.toArray(), db.sessions.toArray(), db.entries.toArray(), db.maxTests.toArray(), db.meta.get('main'),
     ]);
-    const classes = db.beta ? await db.classes.toArray() : [];
+    const classes = await db.classes.toArray();
     return { devices, sessions, entries, maxTests, meta: meta?.value ?? {}, classes };
   }, []);
 }

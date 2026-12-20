@@ -1,7 +1,6 @@
 import Dexie, { type EntityTable } from 'dexie';
 import type { Backup, Device, Entry, GymClass, MaxTest, Session } from './types';
 import { buildSeed, SEED_PROFILE, TARGETS_SET_AT } from './seed';
-import { BETA } from './beta';
 import { EXAMPLE_CLASSES } from './classes';
 import { uid } from './format';
 
@@ -11,13 +10,11 @@ export class GymDB extends Dexie {
   entries!: EntityTable<Entry, 'id'>;
   maxTests!: EntityTable<MaxTest, 'id'>;
   meta!: EntityTable<{ key: string; value: Record<string, unknown> }, 'key'>;
-  /** Nur in der Beta vorhanden. */
+  /** Kursplan (ab v4). */
   classes!: EntityTable<GymClass, 'id'>;
-  readonly beta: boolean;
 
-  constructor(name: string = (import.meta.env?.VITE_DB_NAME as string | undefined) ?? 'gym', beta: boolean = BETA) {
+  constructor(name: string = (import.meta.env?.VITE_DB_NAME as string | undefined) ?? 'gym') {
     super(name);
-    this.beta = beta;
     this.version(1).stores({
       devices: 'id, plan, order',
       sessions: 'id, plan, date',
@@ -32,8 +29,13 @@ export class GymDB extends Dexie {
     );
     // v3: Einstellungen, Pause-Wochen, ausgelassene Max-Erinnerungen.
     this.version(3).stores({ meta: 'key' });
-    // v4 (nur Beta): Kursplan. Die echte App bleibt auf v3.
-    if (beta) this.version(4).stores({ classes: 'id, weekday' });
+    // v4: Kursplan. Nur eine neue Tabelle – vorhandene Daten bleiben, wie sie sind.
+    // Ben bekommt Beispielkurse zum Bearbeiten, alle anderen eine leere Liste.
+    this.version(4).stores({ classes: 'id, weekday' }).upgrade(async (tx) => {
+      if (SEED_PROFILE === 'ben' && (await tx.table('classes').count()) === 0) {
+        await tx.table('classes').bulkAdd(EXAMPLE_CLASSES.map((c) => ({ ...c, id: uid() })));
+      }
+    });
     // Erststart: Startdaten aus der Notes-Tabelle einspielen.
     this.on('populate', (tx) => {
       const s = buildSeed();
@@ -41,7 +43,7 @@ export class GymDB extends Dexie {
       tx.table('sessions').bulkAdd(s.sessions);
       tx.table('entries').bulkAdd(s.entries);
       tx.table('maxTests').bulkAdd(s.maxTests);
-      if (beta && SEED_PROFILE === 'ben') tx.table('classes').bulkAdd(EXAMPLE_CLASSES.map((c) => ({ ...c, id: uid() })));
+      if (SEED_PROFILE === 'ben') tx.table('classes').bulkAdd(EXAMPLE_CLASSES.map((c) => ({ ...c, id: uid() })));
     });
   }
 }
@@ -49,12 +51,10 @@ export class GymDB extends Dexie {
 export const db = new GymDB();
 
 export async function exportBackup(d: GymDB = db): Promise<Backup> {
-  const [devices, sessions, entries, maxTests, meta] = await Promise.all([
-    d.devices.toArray(), d.sessions.toArray(), d.entries.toArray(), d.maxTests.toArray(), d.meta.get('main'),
+  const [devices, sessions, entries, maxTests, meta, classes] = await Promise.all([
+    d.devices.toArray(), d.sessions.toArray(), d.entries.toArray(), d.maxTests.toArray(), d.meta.get('main'), d.classes.toArray(),
   ]);
-  const b: Backup = { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests, meta: meta?.value ?? {} };
-  if (d.beta) b.classes = await d.classes.toArray();
-  return b;
+  return { app: 'gym', version: 1, exportedAt: new Date().toISOString(), devices, sessions, entries, maxTests, meta: meta?.value ?? {}, classes };
 }
 
 /** Streng prüfen – lieber abbrechen als halb importieren. */
@@ -99,11 +99,10 @@ export function parseBackup(text: string): Backup {
   return b as Backup;
 }
 
-/** Ersetzt alles. Ein Backup ohne Kursplan (z. B. aus der echten App) lässt die Kurse stehen. */
+/** Ersetzt alles. Ein Backup ohne Kursplan (ältere Version) lässt die Kurse stehen. */
 export async function importBackup(b: Backup, d: GymDB = db): Promise<void> {
-  const tables = [d.devices, d.sessions, d.entries, d.maxTests, d.meta, ...(d.beta ? [d.classes] : [])];
-  await d.transaction('rw', tables, async () => {
-    if (d.beta && Array.isArray(b.classes)) {
+  await d.transaction('rw', [d.devices, d.sessions, d.entries, d.maxTests, d.meta, d.classes], async () => {
+    if (Array.isArray(b.classes)) {
       await d.classes.clear();
       await d.classes.bulkAdd(b.classes);
     }
